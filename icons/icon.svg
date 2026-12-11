@@ -7,6 +7,7 @@
     <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b97a45"/><stop offset="1" stop-color="#8a5429"/></linearGradient>
   </defs>
   <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+  <g transform="translate(256 268) scale(1.1) translate(-256 -268)">
   <ellipse cx="256" cy="420" rx="190" ry="14" fill="#8a5a2b" opacity=".25"/>
   <!-- book cover and page stack -->
   <rect x="40" y="124" width="432" height="282" rx="22" fill="#2c6f82"/>
@@ -51,6 +52,7 @@
     <rect x="-8" y="17" width="23" height="76" rx="9" fill="url(#wood)"/>
     <circle cx="3.5" cy="36" r="3.4" fill="#f1dfc2"/>
     <circle cx="3.5" cy="72" r="3.4" fill="#f1dfc2"/>
+  </g>
   </g>
   </g>
 </svg>
