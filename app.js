@@ -5,9 +5,9 @@ const GROC_KEY = 'menuManager.groceries.v1';
 const MEALS = [
   { key: 'dryfruits', label: '🥜 Dry fruits', ph: 'e.g. 5 almonds, 2 walnuts', noDur: true },
   { key: 'breakfast', label: '🍳 Breakfast', ph: 'e.g. Idli & sambar' },
-  { key: 'fruit',     label: '🍎 Midday Fruit', ph: 'e.g. Papaya' },
+  { key: 'fruit',     label: ':litchi: Midday Fruit', ph: 'e.g. Papaya' },
   { key: 'lunch',     label: '🍛 Lunch', ph: 'e.g. Rice, dal, poriyal' },
-  { key: 'snack',     label: '🍵 Evening Snack', ph: 'e.g. Sundal & tea' },
+  { key: 'snack',     label: '☕ Evening Snack', ph: 'e.g. Sundal & tea' },
   { key: 'dinner',    label: '🌙 Dinner', ph: 'e.g. Chapati & kurma' },
 ];
 const DISH_OPTION = 'Made a different dish';
@@ -187,12 +187,15 @@ function updateDatalists() {
     MEALS.map(m => `<datalist id="sug-${m.key}">${opts(sets[m.key])}</datalist>`).join('') + `<datalist id="sug-items">${opts(items)}</datalist>`;
 }
 
+// there is no litchi emoji, so draw one
+const LITCHI = '<svg class="litchi" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><path d="M12 5.2c.2-1.6 1.4-2.8 3.2-3" stroke="#4f8f4a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12 5c2.6-1.6 5.4-1 6.4.4-2 .9-4.6 1-6.4-.4z" fill="#5da85a"/><circle cx="12" cy="14" r="8.2" fill="#d6405a"/><g fill="#f08aa0"><circle cx="8" cy="11" r="1"/><circle cx="12" cy="9.8" r="1"/><circle cx="16" cy="11" r="1"/><circle cx="6.8" cy="15" r="1"/><circle cx="10" cy="14" r="1"/><circle cx="14" cy="14" r="1"/><circle cx="17.2" cy="15" r="1"/><circle cx="8.5" cy="18" r="1"/><circle cx="12" cy="18.6" r="1"/><circle cx="15.5" cy="18" r="1"/></g></svg>';
+const iconHTML = t => t === ':litchi:' ? LITCHI : t;
 const splitLabel = l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1)]; };
 const mhead = (label, right = '') => {
   const [ico, name] = splitLabel(label);
   const m = name.match(/^(.*?)\s*\((.*)\)$/);   // "Warm water (after dinner)" -> title + small subtitle
   const title = m ? `${m[1]}<small>${m[2]}</small>` : name;
-  return `<div class="mhead"><span class="ico">${ico}</span><span class="mname">${title}</span>${right}</div>`;
+  return `<div class="mhead"><span class="ico ${ico === ':litchi:' ? 'colour' : ''}">${iconHTML(ico)}</span><span class="mname">${title}</span>${right}</div>`;
 };
 const pills = (name, val, extra = '', dis = '') => `<div class="yn" role="radiogroup" aria-label="Done or not done">
       <label class="pill y" title="Yes"><input type="radio" name="${name}" ${extra} value="yes" aria-label="Yes" ${val === 'yes' ? 'checked' : ''} ${dis}><span>✓</span></label>
@@ -320,7 +323,7 @@ function renderStats() {
     const rows = Object.entries(st.reasons).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) =>
       `<div class="bar"><i style="width:${Math.round(n / st.dev * 100)}%"></i><span>${esc(k)}</span><b>${n}</b></div>`).join('');
     return `<div class="meal-stat">
-      <div class="meal-head"><span>${m.label}</span><small class="dev">${st.dev} of ${st.planned} deviated</small></div>${rows}
+      <div class="meal-head"><span>${iconHTML(m.label.split(" ")[0])} ${plainLabel(m)}</span><small class="dev">${st.dev} of ${st.planned} deviated</small></div>${rows}
     </div>`;
   };
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
