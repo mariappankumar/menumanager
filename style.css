@@ -514,3 +514,11 @@ body[data-tab=more] .nav-row,body[data-tab=more] .chips{display:none}
 .set-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;height:46px;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer}
 .set-row[hidden]{display:none}
 #more{--accent:#2c7a8c;--tint:#eef3f5}
+
+/* settings menu is back in the title bar (⋯), after Today */
+.tabbar{grid-template-columns:repeat(4,1fr)}
+.tabbar button{font-size:.72rem}
+.nav-row .btn{padding:0 11px}
+.nav-row{gap:5px}
+.topbar .menu{right:12px;top:calc(46px + env(safe-area-inset-top,0px))}
+.topbar.compact .menu{display:none}

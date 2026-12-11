@@ -584,12 +584,16 @@ root.addEventListener('change', e => {
 
 let deferredPrompt = null;
 root.addEventListener('click', e => {
+  const menu = document.getElementById('menu');
+  if (!e.target.closest('#menu') && e.target.closest('[data-action]')?.dataset.action !== 'menu') menu.hidden = true;
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
   if (a === 'undo') {
     if (undoFn) undoFn();
     undoFn = null; document.getElementById('toast').hidden = true;
+  } else if (a === 'menu') {
+    menu.hidden = !menu.hidden;
   } else if (a === 'prev-week' || a === 'next-week') {
     stepWeek(a === 'next-week' ? 1 : -1);
   } else if (a === 'tab') {
