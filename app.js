@@ -340,7 +340,7 @@ function renderBought() {
   const list = boughtList(false);
   const d = new Date(view.day + 'T00:00');
   document.getElementById('bought').innerHTML = `
-    <div class="g-head"><h2><span class="ico">🧾</span>Bought on ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}</h2></div>
+    <div class="g-head"><h2><span class="ico">💰</span>Bought on ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}</h2></div>
     <div class="g-sub">${list.length} item${list.length === 1 ? '' : 's'} today${list.length ? ' · tap a quantity or price to edit' : ''}</div>
     <div class="g-add">${addFields('b', 'What did you buy?')}
       <button class="btn" data-action="b-add">Add</button>
@@ -384,7 +384,12 @@ function renderGroceries() {
   const list = groceryList();
   const bought = list.filter(g => g.bought).length;
   const label = gScope === 'week' ? `Week ${view.week + 1}` : MONTH_NAMES[view.month];
-  const listTotal = sumPrice(list), boughtTotal = gScope === 'week' ? weekSpendTotal() : monthSpendTotal();
+  // week = this week's list + this week's daily buys
+  // month = month list + every week's list in the month + all daily buys of the month
+  const weekListsTotal = weeksOf(view.year, view.month).reduce((t, days) => t + sumPrice(groceries.week[mondayKey(days)] || []), 0);
+  const total = gScope === 'week'
+    ? sumPrice(list) + weekSpendTotal()
+    : sumPrice(groceries.month[`${view.year}-${pad(view.month + 1)}`] || []) + weekListsTotal + monthSpendTotal();
   document.getElementById('groceries').innerHTML = `
     <div class="g-head">
       <h2><span class="ico">🛒</span>Groceries</h2>
@@ -406,7 +411,7 @@ function renderGroceries() {
       </li>`).join('') || '<li class="empty">Nothing on the list yet.</li>'}
     </ul>
     <div class="spend-tile one">
-      <div><span>Spent this ${gScope}</span><b>${money(listTotal + boughtTotal)}</b></div>
+      <div><span>Spent this ${gScope}</span><b>${money(total)}</b></div>
     </div>`;
 }
 function addGrocery() {
