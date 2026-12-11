@@ -51,10 +51,14 @@ function applyPrefs() {
   document.getElementById('themeBtn').textContent = `🌓 Theme: ${prefs.theme[0].toUpperCase() + prefs.theme.slice(1)}`;
   document.getElementById('sizeBtn').textContent = `🔤 Text size: ${prefs.size === 'large' ? 'Large' : 'Normal'}`;
 }
+function autosize(el) { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 34) + 'px'; }
+function autosizeAll() { document.querySelectorAll('textarea.grow').forEach(autosize); }
 function showTab() {
   document.querySelectorAll('[data-tab-section]').forEach(el => { el.hidden = el.dataset.tabSection !== prefs.tab; });
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === prefs.tab));
+  autosizeAll();
 }
+addEventListener('resize', () => autosizeAll());
 
 /* ---------- dates ---------- */
 const pad = n => String(n).padStart(2, '0');
@@ -210,7 +214,7 @@ function wwHTML(date, rec, field, label) {
     ${mhead(label)}
     <label class="sublabel" for="${field}Added-${date}">What was added?</label>
     <div class="row prow">
-      <input class="txt" id="${field}Added-${date}" data-rfield="${field}Added" placeholder="e.g. lemon, honey, jeera" value="${esc(rec[field + 'Added'])}">
+      <textarea class="txt grow" rows="1" id="${field}Added-${date}" data-rfield="${field}Added" placeholder="e.g. lemon, honey, jeera">${esc(rec[field + 'Added'])}</textarea>
       ${pills(`${field}-${date}`, rec[field], `data-rec="${field}"`)}
     </div>
   </div>`;
@@ -222,7 +226,7 @@ function itemHTML(date, slot, it, label, ph) {
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
     ${mhead(label, dur)}
     <div class="row prow">
-      <input class="txt" data-field="plan" list="sug-${slot}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(it.plan)}" aria-label="Plan">
+      <textarea class="txt grow" rows="1" data-field="plan" autocomplete="off" placeholder="${esc(ph)}" aria-label="Plan">${esc(it.plan)}</textarea>
       ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
     </div>
     <div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
@@ -429,6 +433,7 @@ function addGrocery() {
 }
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches?.('textarea.grow')) { e.preventDefault(); e.target.blur(); }
   if (e.key === 'Enter' && /^g(Name|Qty|Price)$/.test(e.target.id)) { e.preventDefault(); addGrocery(); }
   if (e.key === 'Enter' && /^b(Name|Qty|Price)$/.test(e.target.id)) { e.preventDefault(); addBought(); }
 });
@@ -448,6 +453,7 @@ function toast(msg, undo) {
 const root = document;
 
 root.addEventListener('input', e => {
+  if (e.target.matches?.('textarea.grow')) autosize(e.target);
   if (e.target.dataset?.rfield) {
     dayRec(e.target.closest('[data-date]').dataset.date)[e.target.dataset.rfield] = e.target.value;
     save(); return;

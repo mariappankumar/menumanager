@@ -1,5 +1,5 @@
 :root{
-  --head:#2f7d5b; --green:#2f7d5b; --green-d:#22604a; --green-l:#e4f2ea;
+  --head:#2c7a8c; --green:#2f7d5b; --green-d:#22604a; --green-l:#e4f2ea;
   --bg:#faf7f2; --card:#fff; --field:#fff; --ink:#26302b; --muted:#6c7a72; --line:#e6e0d5;
   --chip:#f4f1ea; --bar:#f3d4c6;
   --yes:#2f7d5b; --no:#c2562f; --no-l:#fbeae2; --no-line:#eec2b0;
@@ -7,7 +7,7 @@
 }
 /* dark theme: chosen in the ⋯ menu, or automatic with the phone's setting */
 :root[data-theme=dark]{
-  --head:#1d4636; --green:#3f9b73; --green-d:#8fd4b0; --green-l:#233a2f;
+  --head:#1d4452; --green:#3f9b73; --green-d:#8fd4b0; --green-l:#233a2f;
   --bg:#111815; --card:#1a2420; --field:#222e28; --ink:#e8efe9; --muted:#9db0a5; --line:#2f3d36;
   --chip:#222e28; --bar:#5a3324;
   --yes:#3f9b73; --no:#e0794f; --no-l:#3a2620; --no-line:#6a3d2c;
@@ -15,7 +15,7 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme]){
-    --head:#1d4636; --green:#3f9b73; --green-d:#8fd4b0; --green-l:#233a2f;
+    --head:#1d4452; --green:#3f9b73; --green-d:#8fd4b0; --green-l:#233a2f;
     --bg:#111815; --card:#1a2420; --field:#222e28; --ink:#e8efe9; --muted:#9db0a5; --line:#2f3d36;
     --chip:#222e28; --bar:#5a3324;
     --yes:#3f9b73; --no:#e0794f; --no-l:#3a2620; --no-line:#6a3d2c;
@@ -392,3 +392,20 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
 .item.meal .instead .inst-dish,.item.meal .instead .inst-other{margin-top:6px !important}
 .item.meal select.inst{padding-right:26px}
 .item.meal input::placeholder,.g-add input::placeholder{font-size:.92rem}
+
+/* title bar: calm teal-blue */
+.chips button.active{color:var(--head)}
+:root[data-theme=dark] .chips button.active{color:#9fd3df}
+.topbar .btn{color:var(--head)}
+:root[data-theme=dark] .topbar .btn{color:#9fd3df}
+
+/* wrapping text boxes + ✓ / ✕ and Add buttons at the same height as the boxes */
+textarea.grow{resize:none;overflow:hidden;display:block;height:34px;min-height:34px;font-family:inherit}
+.prow{align-items:flex-start}
+.prow .yn .pill span{width:34px;height:34px;font-size:1rem}
+.prow .yn{margin-left:6px}
+.mhead .dur .num{height:34px}
+.g-add .btn{height:34px;padding:0 16px;display:inline-flex;align-items:center}
+.soakrow .row{align-items:flex-start}
+.soakrow .yn .pill span{width:34px;height:34px}
+.mhead > .yn .pill span{width:34px;height:34px}
