@@ -314,14 +314,17 @@ function renderStats() {
   };
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
   document.getElementById('stats').innerHTML = `
-    <div class="g-head"><h2><span class="ico">📊</span>Meal Review</h2>
+    <div class="g-head"><h2><span class="ico">📋</span>Meal Review</h2>
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
     <div class="g-sub">${label}</div>
-    <div class="summary st-tiles">
-      <div class="stat"><b>${planned}</b><span>Planned</span></div>
-      <div class="stat"><b>${done}</b><span>Followed</span></div>
-      <div class="stat ${no ? 'warn' : ''}"><b>${no}</b><span>Deviated</span></div>
-      <div class="stat"><b>${pct === null ? '–' : pct + '%'}</b><span>On plan</span></div>
+    <div class="rv">
+      <div class="rv-bar" aria-hidden="true"><i class="ok" style="width:${planned ? done / planned * 100 : 0}%"></i><i class="bad" style="width:${planned ? no / planned * 100 : 0}%"></i></div>
+      <ul class="rv-list">
+        <li><span>Planned</span><b>${planned}</b></li>
+        <li><span><em class="dot ok"></em>Followed</span><b>${done}</b></li>
+        <li><span><em class="dot bad"></em>Deviated</span><b>${no}</b></li>
+        <li><span>On plan</span><b>${pct === null ? '–' : pct + '%'}</b></li>
+      </ul>
     </div>
     ${minPlanned ? `<p class="g-sub">Time: ${fmtMin(minDone)} done of ${fmtMin(minPlanned)} planned</p>` : ''}
     ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `

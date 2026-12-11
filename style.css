@@ -437,3 +437,22 @@ textarea.grow{resize:none;overflow:hidden;display:block;height:34px;min-height:3
 .groceries .seg button{height:32px;padding:0 14px;font-size:.92rem;font-weight:600;line-height:1;background:transparent;color:var(--accent)}
 .groceries .seg button.active{background:var(--accent);color:#fff}
 .groceries .btn{background:var(--accent)}
+
+/* amounts a little lighter */
+.stat b,.spend-tile b,.spend-tile.one b{font-weight:500}
+/* space above the copy button */
+.copy-row{margin-top:22px}
+/* Meal Review: bar + list instead of tiles */
+.rv{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:6px 0 10px}
+.rv-bar{display:flex;height:8px;border-radius:4px;background:#e6e2da;overflow:hidden;margin-bottom:8px}
+.rv-bar i{display:block;height:100%}
+.rv-bar .ok{background:#4aa774}.rv-bar .bad{background:#e0813a}
+.rv-list{list-style:none;margin:0;padding:0}
+.rv-list li{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:.92rem}
+.rv-list li:first-child{border-top:0}
+.rv-list b{font-weight:500;color:var(--green-d);font-size:1rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--muted)}
+.dot.ok{background:#4aa774}.dot.bad{background:#e0813a}
+:root[data-theme=dark] .rv-bar{background:#3a3a36}
+#stats .g-head h2{white-space:nowrap;font-size:1rem}
+#stats .g-head .ico{font-size:1rem}
