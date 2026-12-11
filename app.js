@@ -232,7 +232,6 @@ function yesNo(date, field, val, label) {
 function wwHTML(date, rec, field, label) {
   return `<div class="item meal m-water" data-date="${date}">
     ${mhead(label)}
-    <label class="sublabel" for="${field}Added-${date}">What was added?</label>
     <div class="row prow">
       <textarea class="txt grow" rows="1" id="${field}Added-${date}" data-rfield="${field}Added" placeholder="e.g. lemon, honey, jeera">${esc(rec[field + 'Added'])}</textarea>
       ${pills(`${field}-${date}`, rec[field], `data-rec="${field}"`)}
@@ -245,7 +244,6 @@ function itemHTML(date, slot, it, label, ph) {
   const dur = slot === 'dryfruits' ? '' : `<label class="dur ${mins(it) > 60 ? 'long' : ''}"><input class="num" data-field="dur" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" data-raw="${esc(it.dur)}" value="${esc(fmtDur(it.dur))}" aria-label="Duration in minutes"><span>min</span></label>`;
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
     ${mhead(label, dur)}
-    ${slot === 'dryfruits' ? '<label class="sublabel" for="plan-' + date + '-dryfruits">What was taken?</label>' : ''}
     <div class="row prow">
       <textarea class="txt grow" rows="1" ${slot === 'dryfruits' ? `id="plan-${date}-dryfruits"` : ''} data-field="plan" autocomplete="off" placeholder="${esc(ph)}" aria-label="Plan">${esc(it.plan)}</textarea>
       ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
