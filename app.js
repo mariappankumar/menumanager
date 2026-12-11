@@ -696,12 +696,15 @@ if ('serviceWorker' in navigator) {
 // title bar: the week row folds away while scrolling down, returns when scrolling up
 (() => {
   const main = document.querySelector('main'), bar = document.querySelector('.topbar');
-  let last = 0;
+  let last = 0, run = 0;   // run = distance scrolled in the current direction
   main.addEventListener('scroll', () => {
-    const y = main.scrollTop, down = y > last; last = y;
-    const room = main.scrollHeight - main.clientHeight;
-    if (!bar.classList.contains('compact') && down && y > 60 && room > 160) bar.classList.add('compact');
-    else if (bar.classList.contains('compact') && (!down || y < 10)) bar.classList.remove('compact');
+    const room = main.scrollHeight - main.clientHeight, y = main.scrollTop;
+    if (y < 0 || y > room) return;                 // rubber-band bounce at the ends: ignore
+    const d = y - last; last = y;
+    run = (d > 0) === (run > 0) ? run + d : d;
+    const toEnd = room - y, folded = bar.classList.contains('compact');
+    if (!folded && run > 24 && y > 80 && toEnd > 220) { bar.classList.add('compact'); run = 0; }
+    else if (folded && ((run < -24 && toEnd > 80) || y < 8)) { bar.classList.remove('compact'); run = 0; }
   }, { passive: true });
   document.addEventListener('click', e => { if (e.target.closest('[data-action="tab"]')) bar.classList.remove('compact'); });
 })();
