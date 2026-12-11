@@ -493,3 +493,4 @@ body{background:var(--bg)}
 /* solid teal behind the iPhone clock/battery area (no pale fade) */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--head);z-index:100;pointer-events:none}
 .topbar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+body::before{display:none}
