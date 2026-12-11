@@ -323,3 +323,13 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
   .hright .yn .pill span{width:32px;height:32px}
   .mhead{column-gap:7px}
 }
+
+/* ✓ / ✕ sit on the plan line; heading and duration share the top line */
+.prow{display:flex;align-items:center;flex-wrap:nowrap;gap:0}
+.prow .txt{flex:1 1 auto;min-width:0;width:auto}
+.prow .yn{display:flex;flex:0 0 auto;margin-left:8px}
+.prow .yn .pill span{width:40px;height:40px}
+.mhead{grid-template-columns:auto minmax(0,1fr) auto}
+.mhead .dur{grid-column:3;justify-self:end;display:block;position:relative;flex:none;width:72px;margin-left:0}
+.mhead .dur .num{width:72px;min-width:0}
+.mhead:last-child{margin-bottom:0}

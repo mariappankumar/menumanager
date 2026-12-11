@@ -207,9 +207,12 @@ function yesNo(date, field, val, label) {
 }
 function wwHTML(date, rec, field, label) {
   return `<div class="item meal m-water" data-date="${date}">
-    ${mhead(label, pills(`${field}-${date}`, rec[field], `data-rec="${field}"`))}
+    ${mhead(label)}
     <label class="sublabel" for="${field}Added-${date}">What was added?</label>
-    <input class="txt" id="${field}Added-${date}" data-rfield="${field}Added" placeholder="e.g. lemon, honey, jeera" value="${esc(rec[field + 'Added'])}">
+    <div class="row prow">
+      <input class="txt" id="${field}Added-${date}" data-rfield="${field}Added" placeholder="e.g. lemon, honey, jeera" value="${esc(rec[field + 'Added'])}">
+      ${pills(`${field}-${date}`, rec[field], `data-rec="${field}"`)}
+    </div>
   </div>`;
 }
 function itemHTML(date, slot, it, label, ph) {
@@ -217,8 +220,11 @@ function itemHTML(date, slot, it, label, ph) {
   const isOther = !!it.instead && !INSTEAD_OPTIONS.includes(it.instead);
   const dur = slot === 'dryfruits' ? '' : `<label class="dur"><input class="num" data-field="dur" type="number" min="0" step="5" inputmode="numeric" placeholder="0" value="${esc(it.dur)}" aria-label="Duration in minutes"><span>min</span></label>`;
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
-    ${mhead(label, `<span class="hright">${dur}${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}</span>`)}
-    <input class="txt" data-field="plan" list="sug-${slot}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(it.plan)}" aria-label="Plan">
+    ${mhead(label, dur)}
+    <div class="row prow">
+      <input class="txt" data-field="plan" list="sug-${slot}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(it.plan)}" aria-label="Plan">
+      ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
+    </div>
     <div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
       <label>What was done instead?</label>
       <select class="inst inst-sel" aria-label="What was done instead">
