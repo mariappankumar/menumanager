@@ -619,3 +619,11 @@ if ('serviceWorker' in navigator) {
 
 applyPrefs();
 render();
+
+// keep content below the fixed title bar, whatever its height (text size, safe area)
+(() => {
+  const hd = document.querySelector('.topbar');
+  const set = () => document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px');
+  set();
+  if (window.ResizeObserver) new ResizeObserver(set).observe(hd); else addEventListener('resize', set);
+})();

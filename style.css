@@ -245,3 +245,8 @@ input.g-edit.g-q{width:74px;flex:0 0 74px;color:var(--muted)}
 .copy-row .btn{border-radius:10px}
 .section-title{letter-spacing:.08em;font-weight:600}
 .topbar .chips .chip,.chip{border-radius:10px}
+
+/* title bar stays fixed while the page scrolls */
+.topbar{position:fixed;top:0;left:0;right:0}
+body{padding-top:var(--hh,150px)}
+html{scroll-padding-top:var(--hh,150px)}
