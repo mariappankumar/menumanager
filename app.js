@@ -106,6 +106,13 @@ function getItem(date, slot, create) {
 }
 const hasPlan = it => it && it.plan && it.plan.trim() !== '';
 const mins = it => Math.max(0, parseInt(it?.dur, 10) || 0);
+// minutes up to 60 stay as they are; longer ones read as hours, e.g. 90 -> "1h 30m"
+function fmtDur(raw) {
+  const n = parseInt(raw, 10) || 0;
+  if (n <= 60) return n ? String(n) : '';
+  const h = Math.floor(n / 60), m = n % 60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
 function itemsOf(date) {
   const rec = data[date];
   if (!rec) return [];
@@ -222,7 +229,7 @@ function wwHTML(date, rec, field, label) {
 function itemHTML(date, slot, it, label, ph) {
   const planned = hasPlan(it);
   const isOther = !!it.instead && !INSTEAD_OPTIONS.includes(it.instead);
-  const dur = slot === 'dryfruits' ? '' : `<label class="dur"><input class="num" data-field="dur" type="number" min="0" step="5" inputmode="numeric" placeholder="0" value="${esc(it.dur)}" aria-label="Duration in minutes"><span>min</span></label>`;
+  const dur = slot === 'dryfruits' ? '' : `<label class="dur ${mins(it) > 60 ? 'long' : ''}"><input class="num" data-field="dur" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" data-raw="${esc(it.dur)}" value="${esc(fmtDur(it.dur))}" aria-label="Duration in minutes"><span>min</span></label>`;
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
     ${mhead(label, dur)}
     <div class="row prow">
@@ -247,7 +254,7 @@ function progressHTML(date) {
   const n = its.length, done = its.filter(it => it.done === 'yes').length, dev = its.filter(it => it.done === 'no').length;
   const mins_ = its.reduce((t, it) => t + mins(it), 0);
   if (!n) return '<div class="progress" data-progress><span>No meals planned yet</span></div>';
-  const bits = [`${done} of ${n} meals done`];
+  const bits = [`${done} of ${n} meals done as planned`];
   if (dev) bits.push(`${dev} different`);
   if (mins_) bits.push(fmtMin(mins_));
   return `<div class="progress" data-progress><span>${bits.join(' · ')}</span><i><b style="width:${Math.round(done / n * 100)}%"></b></i></div>`;
@@ -451,9 +458,25 @@ function toast(msg, undo) {
 
 /* ---------- events ---------- */
 const root = document;
+// duration box: edit as plain minutes, show as hours when longer than 60
+root.addEventListener('focusin', e => {
+  if (!e.target.matches?.('.dur input')) return;
+  e.target.value = e.target.dataset.raw || '';
+  e.target.closest('.dur').classList.remove('long');
+});
+root.addEventListener('focusout', e => {
+  if (!e.target.matches?.('.dur input')) return;
+  const raw = e.target.dataset.raw || '';
+  e.target.value = fmtDur(raw);
+  e.target.closest('.dur').classList.toggle('long', (parseInt(raw, 10) || 0) > 60);
+});
 
 root.addEventListener('input', e => {
   if (e.target.matches?.('textarea.grow')) autosize(e.target);
+  if (e.target.matches?.('.dur input')) {
+    const v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    e.target.value = v; e.target.dataset.raw = v;
+  }
   if (e.target.dataset?.rfield) {
     dayRec(e.target.closest('[data-date]').dataset.date)[e.target.dataset.rfield] = e.target.value;
     save(); return;

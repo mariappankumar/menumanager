@@ -409,3 +409,20 @@ textarea.grow{resize:none;overflow:hidden;display:block;height:34px;min-height:3
 .soakrow .row{align-items:flex-start}
 .soakrow .yn .pill span{width:34px;height:34px}
 .mhead > .yn .pill span{width:34px;height:34px}
+
+/* iPhone zooms into any field whose text is under 16px: keep fields at 16px so it never zooms */
+@supports (-webkit-touch-callout:none){
+  input,select,textarea{font-size:16px !important}
+  input::placeholder,textarea::placeholder{font-size:16px !important}
+}
+/* duration box: room between the number and "min"; hours need no suffix */
+.dur .num{padding-right:36px;text-align:right}
+.dur.long span{display:none}
+.dur.long .num{padding-right:9px}
+.mhead .dur,.mhead .dur .num{width:76px}
+.mhead .dur .num{min-width:0}
+.mname{font-size:1rem}
+
+.item.meal .dur .num{padding:2px 38px 2px 4px;text-align:right}
+.item.meal .dur.long .num{padding-right:10px;font-size:.92rem}
+.item.meal .dur span{right:9px}
