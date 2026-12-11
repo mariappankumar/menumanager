@@ -538,7 +538,7 @@ root.addEventListener('click', e => {
   } else if (a === 'menu') {
     menu.hidden = !menu.hidden;
   } else if (a === 'tab') {
-    prefs.tab = btn.dataset.tab; savePrefs(); showTab(); window.scrollTo({ top: 0 });
+    prefs.tab = btn.dataset.tab; savePrefs(); showTab(); document.querySelector('main').scrollTo({ top: 0 });
   } else if (a === 'theme') {
     prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme]; savePrefs(); applyPrefs();
   } else if (a === 'size') {
@@ -565,7 +565,7 @@ root.addEventListener('click', e => {
   } else if (a === 'today') {
     view.year = now.getFullYear(); view.month = now.getMonth(); pickCurrentWeek(); render();
   } else if (a === 'day') {
-    view.day = btn.dataset.date; render(); window.scrollTo({ top: 0 });
+    view.day = btn.dataset.date; render(); document.querySelector('main').scrollTo({ top: 0 });
   } else if (a === 'add-soak') {
     const rec = dayRec(btn.dataset.date);
     (rec.soak || (rec.soak = [])).push({ id: Math.random().toString(36).slice(2, 9), name: '', done: null });
@@ -634,11 +634,3 @@ if ('serviceWorker' in navigator) {
 
 applyPrefs();
 render();
-
-// keep content below the fixed title bar, whatever its height (text size, safe area)
-(() => {
-  const hd = document.querySelector('.topbar');
-  const set = () => document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px');
-  set();
-  if (window.ResizeObserver) new ResizeObserver(set).observe(hd); else addEventListener('resize', set);
-})();

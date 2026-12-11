@@ -289,3 +289,12 @@ html{scroll-padding-top:var(--hh,150px)}
 .progress span{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:5px}
 .progress i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .progress b{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .25s}
+
+/* ---------- app shell: header and tab bar stay put, only the middle scrolls ---------- */
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:0}
+html{scroll-padding-top:0}
+.topbar{position:relative;top:auto;left:auto;right:auto;flex:0 0 auto}
+main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-width:none;margin:0;
+  padding:12px max(12px, calc((100% - 960px) / 2)) 20px}
+.tabbar{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto}
