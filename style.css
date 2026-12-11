@@ -529,3 +529,7 @@ body[data-tab=more] .nav-row,body[data-tab=more] .chips{display:none}
 .chips button.is-today:not(.active){box-shadow:none}
 .litchi{display:block}
 .ico.colour{filter:none;opacity:1}
+
+/* iOS 26 installed app: whatever colour it samples behind the status bar should be the title-bar teal */
+html,body{background:var(--head) !important}
+main{background:var(--bg)}
