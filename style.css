@@ -385,3 +385,10 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
 .item.meal{padding:8px 12px 10px}
 .mhead{min-height:36px;margin-bottom:6px}
 .mhead .dur .num{height:32px}
+
+/* every text box / dropdown shares one size (plan, what was added, done-instead, dish, other, soak, add fields) */
+.item.meal .txt,.item.meal .inst,.item.meal select,.g-add input,.g-add select{font-size:.92rem;padding:6px 10px;line-height:1.3;min-height:0;height:34px;border-radius:8px}
+.item.meal .instead label{font-size:.82rem;margin:0 0 4px}
+.item.meal .instead .inst-dish,.item.meal .instead .inst-other{margin-top:6px !important}
+.item.meal select.inst{padding-right:26px}
+.item.meal input::placeholder,.g-add input::placeholder{font-size:.92rem}
