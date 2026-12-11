@@ -257,3 +257,24 @@ html{scroll-padding-top:var(--hh,150px)}
 .hright .yn .pill span{width:38px;height:38px}
 .mhead{margin-bottom:8px}
 .mname{min-width:0}
+
+/* ---------- Today's Buy / Groceries / Summary: same look as the Plan cards ---------- */
+.groceries{--accent:#3d9a6b;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px 14px}
+#bought{--accent:#c98a2b}
+#groceries{--accent:#3d9a6b}
+#stats{--accent:#4a5fc1}
+.g-head h2{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:600;letter-spacing:.1px}
+.g-head h2 .ico{width:auto;height:auto;flex:0 0 auto}
+.g-sub{margin:4px 0 12px}
+.g-add .txt,.g-add input{border-radius:8px}
+.g-add .btn{border-radius:8px}
+.seg{border-radius:8px;border-width:1px}
+.seg button{padding:6px 12px;font-weight:600}
+.stat,.spend-tile{border-radius:10px}
+/* summary tiles: even height, bigger numbers */
+.summary.st-tiles{gap:8px;align-items:stretch}
+.summary.st-tiles .stat{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:10px 4px}
+.stat b{font-size:1.45rem;line-height:1.1}
+.stat span{font-size:.75rem;white-space:nowrap}
+/* grocery total note */
+.spend-tile small{display:block;margin-top:2px;font-size:.72rem;color:var(--muted)}

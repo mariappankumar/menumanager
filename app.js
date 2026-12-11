@@ -284,12 +284,12 @@ function renderStats() {
   };
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
   document.getElementById('stats').innerHTML = `
-    <div class="g-head"><h2>📊 Deviations</h2>
+    <div class="g-head"><h2><span class="ico">📊</span>Deviations</h2>
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
     <div class="g-sub">${label}</div>
     <div class="summary st-tiles">
       <div class="stat"><b>${planned}</b><span>Planned</span></div>
-      <div class="stat"><b>${done}</b><span>Followed plan</span></div>
+      <div class="stat"><b>${done}</b><span>Followed</span></div>
       <div class="stat ${no ? 'warn' : ''}"><b>${no}</b><span>Deviated</span></div>
       <div class="stat"><b>${pct === null ? '–' : pct + '%'}</b><span>On plan</span></div>
     </div>
@@ -328,7 +328,7 @@ function renderBought() {
   const list = boughtList(false);
   const d = new Date(view.day + 'T00:00');
   document.getElementById('bought').innerHTML = `
-    <div class="g-head"><h2>🧾 Bought on ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}</h2></div>
+    <div class="g-head"><h2><span class="ico">🧾</span>Bought on ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}</h2></div>
     <div class="g-sub">${list.length} item${list.length === 1 ? '' : 's'} today${list.length ? ' · tap a quantity or price to edit' : ''}</div>
     <div class="g-add">${addFields('b', 'What did you buy?')}
       <button class="btn" data-action="b-add">Add</button>
@@ -374,13 +374,13 @@ function renderGroceries() {
   const label = gScope === 'week' ? `Week ${view.week + 1}` : MONTH_NAMES[view.month];
   document.getElementById('groceries').innerHTML = `
     <div class="g-head">
-      <h2>🛒 Groceries</h2>
+      <h2><span class="ico">🛒</span>Groceries</h2>
       <div class="seg">
         <button data-action="g-scope" data-scope="week" class="${gScope === 'week' ? 'active' : ''}">Week</button>
         <button data-action="g-scope" data-scope="month" class="${gScope === 'month' ? 'active' : ''}">Month</button>
       </div>
     </div>
-    <div class="g-sub">${label} · ${bought} of ${list.length} bought</div>
+    <div class="g-sub">${label} · ${bought} of ${list.length} ticked off</div>
 
     <div class="g-add">${addFields('g', 'Item, e.g. Tomatoes')}
       <button class="btn" data-action="g-add">Add</button>
@@ -393,7 +393,7 @@ function renderGroceries() {
       </li>`).join('') || '<li class="empty">Nothing on the list yet.</li>'}
     </ul>
     <div class="spend-tile one">
-      <div><span>Spent this ${gScope}</span><b>${money(gScope === 'week' ? weekSpendTotal() : monthSpendTotal())}</b></div>
+      <div><span>Spent this ${gScope}</span><b>${money(gScope === 'week' ? weekSpendTotal() : monthSpendTotal())}</b><small>Total of everything logged in Today's Buy</small></div>
     </div>`;
 }
 function addGrocery() {
