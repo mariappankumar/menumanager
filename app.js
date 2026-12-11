@@ -149,8 +149,8 @@ function render() {
     const a = w[0], b = w[w.length - 1];
     const range = a.getDate() === b.getDate() ? `${a.getDate()}` : `${a.getDate()}–${b.getDate()}`;
     const yr = view.year === now.getFullYear() ? '' : ` ${view.year}`;
-    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>${MONTH_NAMES[view.month].slice(0, 3)}${yr} · Week ${i + 1} · ${range}</option>`;
-  }).join('');
+    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>${MONTH_NAMES[view.month]}${yr} ${range}</option>`;
+  }).join('') + '<option value="today">↩ Go to today</option>';
   renderChips();
 
   const cur = wk.find(d => key(d) === view.day);
@@ -170,7 +170,7 @@ function renderChips() {
   const wk = weeksOf(view.year, view.month)[view.week];
   document.getElementById('dayChips').innerHTML = wk.map(d => {
     const k = key(d);
-    return `<button data-action="day" data-date="${k}" aria-label="${DAY_NAMES[d.getDay()]} ${d.getDate()}" class="${k === view.day ? 'active' : ''} ${k === todayKey() ? 'is-today' : ''}">${DAY_NAMES[d.getDay()].slice(0, 3)}<b>${d.getDate()}</b>${hasData(k) ? '<i class="dot"></i>' : ''}</button>`;
+    return `<button data-action="day" data-date="${k}" aria-label="${DAY_NAMES[d.getDay()]} ${d.getDate()}" class="${k === view.day ? 'active' : ''} ${k === todayKey() ? 'is-today' : ''}">${DAY_NAMES[d.getDay()].slice(0, 3)}<b>${d.getDate()}</b>${k === todayKey() ? '<em class="tday">Today</em>' : hasData(k) ? '<i class="dot"></i>' : ''}</button>`;
   }).join('');
 }
 // suggestions from what you typed on earlier days
@@ -570,6 +570,7 @@ root.addEventListener('change', e => {
     save();
     refreshDay();
   } else if (e.target.id === 'weekSel') {
+    if (e.target.value === 'today') { view.year = now.getFullYear(); view.month = now.getMonth(); pickCurrentWeek(); render(); return; }
     view.week = +e.target.value;
     const wk = weeksOf(view.year, view.month)[view.week];
     // keep the same weekday if the new week has it, otherwise first day

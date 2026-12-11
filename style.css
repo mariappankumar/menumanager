@@ -522,3 +522,8 @@ body[data-tab=more] .nav-row,body[data-tab=more] .chips{display:none}
 .nav-row{gap:5px}
 .topbar .menu{right:12px;top:calc(46px + env(safe-area-inset-top,0px))}
 .topbar.compact .menu{display:none}
+
+/* "Today" tag inside the day chip */
+.chips button{padding-bottom:10px}
+.chips .tday{position:absolute;bottom:1.5px;left:0;right:0;text-align:center;font-style:normal;font-size:.55rem;font-weight:700;letter-spacing:.02em;line-height:1}
+.chips button.is-today:not(.active){box-shadow:none}
