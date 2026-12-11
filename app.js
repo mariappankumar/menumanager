@@ -216,11 +216,8 @@ function itemHTML(date, slot, it, label, ph) {
   const isOther = !!it.instead && !INSTEAD_OPTIONS.includes(it.instead);
   const dur = slot === 'dryfruits' ? '' : `<label class="dur"><input class="num" data-field="dur" type="number" min="0" step="5" inputmode="numeric" placeholder="0" value="${esc(it.dur)}" aria-label="Duration in minutes"><span>min</span></label>`;
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
-    ${mhead(label, dur)}
-    <div class="row">
-      <input class="txt" data-field="plan" list="sug-${slot}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(it.plan)}" aria-label="Plan">
-      ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
-    </div>
+    ${mhead(label, `<span class="hright">${dur}${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}</span>`)}
+    <input class="txt" data-field="plan" list="sug-${slot}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(it.plan)}" aria-label="Plan">
     <div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
       <label>What was done instead?</label>
       <select class="inst inst-sel" aria-label="What was done instead">

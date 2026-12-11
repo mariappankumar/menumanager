@@ -250,3 +250,10 @@ input.g-edit.g-q{width:74px;flex:0 0 74px;color:var(--muted)}
 .topbar{position:fixed;top:0;left:0;right:0}
 body{padding-top:var(--hh,150px)}
 html{scroll-padding-top:var(--hh,150px)}
+
+/* heading, duration and ✓ / ✕ on one line */
+.hright{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.hright .dur{margin-left:0;flex:0 0 66px}
+.hright .yn .pill span{width:38px;height:38px}
+.mhead{margin-bottom:8px}
+.mname{min-width:0}
