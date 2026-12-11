@@ -337,7 +337,7 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
 /* ---------- soft pastel tints ---------- */
 .item.m-water{--tint:#e8f2fb}.item.m-dryfruits{--tint:#fcf0dc}.item.m-breakfast{--tint:#fdf5d3}.item.m-fruit{--tint:#fde7e5}
 .item.m-lunch{--tint:#e5f4ea}.item.m-snack{--tint:#f0e8f8}.item.m-dinner{--tint:#e8ebfa}.item.m-soak{--tint:#f4ebe1}
-#bought{--tint:#fcf0dc}#groceries{--tint:#e5f4ea}#stats{--tint:#e8ebfa}
+#bought{--tint:#fcf0dc}#groceries{--tint:#efe7f8}#stats{--tint:#e8ebfa}
 .item.meal,.groceries{background:var(--tint,var(--card));box-shadow:0 1px 2px rgba(60,50,30,.06)}
 :root[data-theme=dark] .item.m-water{--tint:#1c2a35}:root[data-theme=dark] .item.m-dryfruits{--tint:#2f291c}
 :root[data-theme=dark] .item.m-breakfast{--tint:#2f2c18}:root[data-theme=dark] .item.m-fruit{--tint:#321f1d}
@@ -426,3 +426,14 @@ textarea.grow{resize:none;overflow:hidden;display:block;height:34px;min-height:3
 .item.meal .dur .num{padding:2px 38px 2px 4px;text-align:right}
 .item.meal .dur.long .num{padding-right:10px;font-size:.92rem}
 .item.meal .dur span{right:9px}
+
+/* Groceries page: lavender */
+#groceries{--accent:#8a5cc2;--tint:#efe7f8}
+:root[data-theme=dark] #groceries{--tint:#292234}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) #groceries{--tint:#292234}}
+
+/* toggle buttons take the page colour and match the box height */
+.groceries .seg{border:1px solid var(--accent);border-radius:8px;background:var(--card);height:34px}
+.groceries .seg button{height:32px;padding:0 14px;font-size:.92rem;font-weight:600;line-height:1;background:transparent;color:var(--accent)}
+.groceries .seg button.active{background:var(--accent);color:#fff}
+.groceries .btn{background:var(--accent)}

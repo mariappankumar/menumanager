@@ -232,11 +232,12 @@ function itemHTML(date, slot, it, label, ph) {
   const dur = slot === 'dryfruits' ? '' : `<label class="dur ${mins(it) > 60 ? 'long' : ''}"><input class="num" data-field="dur" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" data-raw="${esc(it.dur)}" value="${esc(fmtDur(it.dur))}" aria-label="Duration in minutes"><span>min</span></label>`;
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
     ${mhead(label, dur)}
+    ${slot === 'dryfruits' ? '<label class="sublabel" for="plan-' + date + '-dryfruits">What was taken?</label>' : ''}
     <div class="row prow">
-      <textarea class="txt grow" rows="1" data-field="plan" autocomplete="off" placeholder="${esc(ph)}" aria-label="Plan">${esc(it.plan)}</textarea>
+      <textarea class="txt grow" rows="1" ${slot === 'dryfruits' ? `id="plan-${date}-dryfruits"` : ''} data-field="plan" autocomplete="off" placeholder="${esc(ph)}" aria-label="Plan">${esc(it.plan)}</textarea>
       ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
     </div>
-    <div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
+    ${slot === 'dryfruits' ? '' : `<div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
       <label>What was done instead?</label>
       <select class="inst inst-sel" aria-label="What was done instead">
         <option value="">Select…</option>
@@ -245,7 +246,7 @@ function itemHTML(date, slot, it, label, ph) {
       </select>
       <input class="inst inst-dish" data-field="detail" placeholder="What dish did you make?" value="${esc(it.detail)}" ${it.instead === DISH_OPTION ? '' : 'hidden'} style="margin-top:6px">
       <input class="inst inst-other" data-field="instead" placeholder="Describe what happened instead" value="${isOther ? esc(it.instead) : ''}" ${isOther ? '' : 'hidden'} style="margin-top:6px">
-    </div>
+    </div>`}
   </div>`;
 }
 
@@ -495,7 +496,7 @@ root.addEventListener('input', e => {
   if (f === 'plan') {
     const planned = hasPlan(it);
     itemEl.querySelectorAll('.yn input').forEach(r => { r.disabled = !planned; });
-    itemEl.querySelector('.instead').hidden = !(planned && it.done === 'no');
+    const ins = itemEl.querySelector('.instead'); if (ins) ins.hidden = !(planned && it.done === 'no');
   }
   save();
   refreshDay();
@@ -544,7 +545,7 @@ root.addEventListener('change', e => {
     const { date, slot } = itemEl.dataset;
     const it = getItem(date, slot, true);
     it.done = e.target.value;
-    itemEl.querySelector('.instead').hidden = it.done !== 'no';
+    const ins2 = itemEl.querySelector('.instead'); if (ins2) ins2.hidden = it.done !== 'no';
     save();
     refreshDay();
   } else if (e.target.id === 'weekSel') {
