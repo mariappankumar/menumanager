@@ -498,3 +498,19 @@ body::before{display:none}
 /* roomier bottom tabs: bigger touch area and space below */
 .tabbar{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 .tabbar button{padding:10px 0 8px;min-height:60px}
+
+/* ---------- slimmer title bar ---------- */
+.top-row{display:none}
+body[data-tab=more] .top-row{display:flex;padding:6px 0 4px}
+body[data-tab=more] .nav-row,body[data-tab=more] .chips{display:none}
+.nav-row{margin-top:0;gap:6px;max-height:48px;overflow:hidden;transition:max-height .2s ease,opacity .2s ease,margin .2s ease;padding-bottom:6px}
+.nav-row select{flex:1;min-width:0;height:34px;font-size:.9rem;padding:0 8px;text-align:center;text-align-last:center}
+.nav-row .icon-btn{width:34px;height:34px;flex:0 0 34px}
+.nav-row .btn{height:34px;padding:0 14px;flex:0 0 auto}
+.topbar.compact .nav-row{max-height:0;opacity:0;padding-bottom:0}
+.tabbar{grid-template-columns:repeat(5,1fr)}
+.tabbar button{font-size:.68rem}
+.set-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.set-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;height:46px;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer}
+.set-row[hidden]{display:none}
+#more{--accent:#2c7a8c;--tint:#eef3f5}

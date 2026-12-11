@@ -56,6 +56,7 @@ function autosizeAll() { document.querySelectorAll('textarea.grow').forEach(auto
 function showTab() {
   document.querySelectorAll('[data-tab-section]').forEach(el => { el.hidden = el.dataset.tabSection !== prefs.tab; });
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === prefs.tab));
+  document.body.dataset.tab = prefs.tab;
   autosizeAll();
 }
 addEventListener('resize', () => autosizeAll());
@@ -125,10 +126,21 @@ function fmtMin(m) {
 }
 
 /* ---------- rendering ---------- */
+// step one week back/forward, rolling over into the neighbouring month
+function stepWeek(dir) {
+  const wd = new Date(view.day + 'T00:00').getDay();
+  let w = view.week + dir, m = view.month, y = view.year;
+  if (w < 0) { m--; if (m < 0) { m = 11; y--; } w = weeksOf(y, m).length - 1; }
+  else if (w >= weeksOf(y, m).length) { m++; if (m > 11) { m = 0; y++; } w = 0; }
+  view.year = y; view.month = m; view.week = w;
+  const wk = weeksOf(y, m)[w];
+  view.day = key((wk.find(d => d.getDay() === wd)) || wk[0]);
+  render();
+}
+
 function render() {
   const weeks = weeksOf(view.year, view.month);
   if (view.week >= weeks.length) view.week = weeks.length - 1;
-  document.getElementById('monthLabel').innerHTML = `<span class="mfull">${MONTH_NAMES[view.month]}</span><span class="mshort">${MONTH_NAMES[view.month].slice(0, 3)}</span> ${view.year}`;
 
   const wk = weeks[view.week];
   if (!wk.some(d => key(d) === view.day)) view.day = key(wk[0]);
@@ -136,7 +148,8 @@ function render() {
   document.getElementById('weekSel').innerHTML = weeks.map((w, i) => {
     const a = w[0], b = w[w.length - 1];
     const range = a.getDate() === b.getDate() ? `${a.getDate()}` : `${a.getDate()}–${b.getDate()}`;
-    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>Week ${i + 1} · ${range} ${MONTH_NAMES[b.getMonth()].slice(0, 3)}</option>`;
+    const yr = view.year === now.getFullYear() ? '' : ` ${view.year}`;
+    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>${MONTH_NAMES[view.month].slice(0, 3)}${yr} · Week ${i + 1} · ${range}</option>`;
   }).join('');
   renderChips();
 
@@ -571,16 +584,14 @@ root.addEventListener('change', e => {
 
 let deferredPrompt = null;
 root.addEventListener('click', e => {
-  const menu = document.getElementById('menu');
-  if (!e.target.closest('#menu') && e.target.closest('[data-action]')?.dataset.action !== 'menu') menu.hidden = true;
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
   if (a === 'undo') {
     if (undoFn) undoFn();
     undoFn = null; document.getElementById('toast').hidden = true;
-  } else if (a === 'menu') {
-    menu.hidden = !menu.hidden;
+  } else if (a === 'prev-week' || a === 'next-week') {
+    stepWeek(a === 'next-week' ? 1 : -1);
   } else if (a === 'tab') {
     prefs.tab = btn.dataset.tab; savePrefs(); showTab(); document.querySelector('main').scrollTo({ top: 0 });
   } else if (a === 'theme') {
@@ -675,6 +686,19 @@ window.addEventListener('beforeinstallprompt', e => {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+
+// title bar: the week row folds away while scrolling down, returns when scrolling up
+(() => {
+  const main = document.querySelector('main'), bar = document.querySelector('.topbar');
+  let last = 0;
+  main.addEventListener('scroll', () => {
+    const y = main.scrollTop, down = y > last; last = y;
+    const room = main.scrollHeight - main.clientHeight;
+    if (!bar.classList.contains('compact') && down && y > 60 && room > 160) bar.classList.add('compact');
+    else if (bar.classList.contains('compact') && (!down || y < 10)) bar.classList.remove('compact');
+  }, { passive: true });
+  document.addEventListener('click', e => { if (e.target.closest('[data-action="tab"]')) bar.classList.remove('compact'); });
+})();
 
 applyPrefs();
 render();
