@@ -533,3 +533,8 @@ body[data-tab=more] .nav-row,body[data-tab=more] .chips{display:none}
 /* iOS 26 installed app: whatever colour it samples behind the status bar should be the title-bar teal */
 html,body{background:var(--head) !important}
 main{background:var(--bg)}
+
+/* ₹ sits right next to the amount; shorter underline */
+.rs{flex:0 0 74px;width:74px;justify-content:flex-start;gap:4px}
+.rs input{width:auto;flex:1 1 auto;min-width:0;text-align:left}
+input.g-edit.g-q{width:64px;flex:0 0 64px}
