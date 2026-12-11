@@ -180,6 +180,7 @@ function dayHTML(d) {
   const rec = data[date] || { meals: {} };
   const isToday = date === todayKey();
   return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}">
+    ${progressHTML(date)}
     ${wwHTML(date, rec, 'warmWater', '💧 Warm water (morning)')}
     ${MEALS.map(m => itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)).join('')}
     <div class="section-title">🌙 After dinner</div>
@@ -231,10 +232,21 @@ function itemHTML(date, slot, it, label, ph) {
   </div>`;
 }
 
+function progressHTML(date) {
+  const its = MEALS.map(m => data[date]?.meals?.[m.key]).filter(it => it && hasPlan(it));
+  const n = its.length, done = its.filter(it => it.done === 'yes').length, dev = its.filter(it => it.done === 'no').length;
+  const mins_ = its.reduce((t, it) => t + mins(it), 0);
+  if (!n) return '<div class="progress" data-progress><span>No meals planned yet</span></div>';
+  const bits = [`${done} of ${n} meals done`];
+  if (dev) bits.push(`${dev} different`);
+  if (mins_) bits.push(fmtMin(mins_));
+  return `<div class="progress" data-progress><span>${bits.join(' · ')}</span><i><b style="width:${Math.round(done / n * 100)}%"></b></i></div>`;
+}
+
 function refreshDay() {
   const total = itemsOf(view.day).reduce((t, it) => t + mins(it), 0);
-  const el = document.querySelector(`[data-daytotal="${view.day}"]`);
-  if (el) el.textContent = total ? `Planned ${fmtMin(total)}` : '';
+  const el = document.querySelector('[data-progress]');
+  if (el) el.outerHTML = progressHTML(view.day);
   renderChips();
   renderStats();
 }
@@ -302,7 +314,7 @@ function renderStats() {
 
 /* ---------- shared money helpers ---------- */
 const priceOf = g => parseFloat(g.price) || 0;
-const money = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const money = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sumPrice = list => list.reduce((t, g) => t + priceOf(g), 0);
 const addFields = (p, namePh) => `
       <input class="txt g-name-in" id="${p}Name" list="sug-items" autocomplete="off" placeholder="${namePh}" aria-label="Item name">
@@ -394,7 +406,7 @@ function renderGroceries() {
       </li>`).join('') || '<li class="empty">Nothing on the list yet.</li>'}
     </ul>
     <div class="spend-tile one">
-      <div><span>Spent this ${gScope}</span><b>${money(listTotal + boughtTotal)}</b><small>Grocery list ${money(listTotal)} + Today's Buy ${money(boughtTotal)}</small></div>
+      <div><span>Spent this ${gScope}</span><b>${money(listTotal + boughtTotal)}</b></div>
     </div>`;
 }
 function addGrocery() {

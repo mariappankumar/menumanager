@@ -278,3 +278,14 @@ html{scroll-padding-top:var(--hh,150px)}
 .stat span{font-size:.75rem;white-space:nowrap}
 /* grocery total note */
 .spend-tile small{display:block;margin-top:2px;font-size:.72rem;color:var(--muted)}
+
+/* tab bar line icons */
+.tabbar button span{filter:none;opacity:1;display:flex;line-height:0;padding:2px 0}
+.tabbar button span svg{opacity:.75}
+.tabbar button.active span svg{opacity:1;stroke-width:2.1}
+
+/* day progress */
+.progress{margin:0 2px 10px}
+.progress span{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:5px}
+.progress i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.progress b{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .25s}
