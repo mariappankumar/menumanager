@@ -1,0 +1,621 @@
+'use strict';
+
+const STORE_KEY = 'menuManager.v1';
+const GROC_KEY = 'menuManager.groceries.v1';
+const MEALS = [
+  { key: 'dryfruits', label: '🥜 Dry fruits', ph: 'e.g. 5 almonds, 2 walnuts', noDur: true },
+  { key: 'breakfast', label: '🍳 Breakfast', ph: 'e.g. Idli & sambar' },
+  { key: 'fruit',     label: '🍎 Midday Fruit', ph: 'e.g. Papaya' },
+  { key: 'lunch',     label: '🍛 Lunch', ph: 'e.g. Rice, dal, poriyal' },
+  { key: 'snack',     label: '🍵 Evening Snack', ph: 'e.g. Sundal & tea' },
+  { key: 'dinner',    label: '🌙 Dinner', ph: 'e.g. Chapati & kurma' },
+];
+const DISH_OPTION = 'Made a different dish';
+const INSTEAD_OPTIONS = [
+  'Ingredients not available',
+  DISH_OPTION,
+  'Not interested to eat at home',
+  'Lazy to make dinner',
+  'Family or Friends meet',
+  'Had other work outside',
+];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/* ---------- storage ---------- */
+let data = load();
+// the old option "Had dinner outside" was renamed
+for (const rec of Object.values(data)) for (const it of Object.values(rec.meals || {}))
+  if (it.instead === 'Had dinner outside') it.instead = 'Had other work outside';
+           // { 'YYYY-MM-DD': { meals:{key:item}, chores:[item] } }
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+let groceries = loadGroceries();   // { week: { 'YYYY-MM-DD(monday)': [item] }, month: { 'YYYY-MM': [item] } }
+function loadGroceries() {
+  try { const g = JSON.parse(localStorage.getItem(GROC_KEY)); if (g && g.week && g.month) return g; } catch {}
+  return { week: {}, month: {} };
+}
+function saveGroceries() { localStorage.setItem(GROC_KEY, JSON.stringify(groceries)); }
+
+/* ---------- preferences (theme, text size, last tab) ---------- */
+const PREF_KEY = 'menuManager.prefs.v1';
+let prefs = { theme: 'auto', size: 'normal', tab: 'plan' };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch {}
+function savePrefs() { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); }
+function applyPrefs() {
+  const h = document.documentElement;
+  if (prefs.theme === 'auto') delete h.dataset.theme; else h.dataset.theme = prefs.theme;
+  h.dataset.size = prefs.size;
+  document.getElementById('themeBtn').textContent = `🌓 Theme: ${prefs.theme[0].toUpperCase() + prefs.theme.slice(1)}`;
+  document.getElementById('sizeBtn').textContent = `🔤 Text size: ${prefs.size === 'large' ? 'Large' : 'Normal'}`;
+}
+function showTab() {
+  document.querySelectorAll('[data-tab-section]').forEach(el => { el.hidden = el.dataset.tabSection !== prefs.tab; });
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === prefs.tab));
+}
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayKey = () => key(new Date());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Weeks run Monday–Sunday; only days inside the chosen month are shown.
+function weeksOf(year, month) {
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+  const start = new Date(first);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const weeks = [];
+  for (let s = new Date(start); s <= last; s.setDate(s.getDate() + 7)) {
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(s); d.setDate(d.getDate() + i);
+      if (d.getMonth() === month) days.push(d);
+    }
+    weeks.push(days);
+  }
+  return weeks;
+}
+
+/* ---------- state ---------- */
+const now = new Date();
+const view = { year: now.getFullYear(), month: now.getMonth(), week: 0, day: '' };
+function pickCurrentWeek() {
+  const weeks = weeksOf(view.year, view.month);
+  const t = todayKey();
+  const i = weeks.findIndex(w => w.some(d => key(d) === t));
+  view.week = i >= 0 ? i : 0;
+  view.day = i >= 0 ? t : key(weeks[0][0]);
+}
+pickCurrentWeek();
+
+/* ---------- item access ---------- */
+const blank = () => ({ plan: '', dur: '', done: null, instead: '' });
+function dayRec(date) { return data[date] || (data[date] = { meals: {} }); }
+function getItem(date, slot, create) {
+  const rec = create ? dayRec(date) : data[date];
+  if (!rec) return null;
+  return rec.meals[slot] || (create ? (rec.meals[slot] = blank()) : null);
+}
+const hasPlan = it => it && it.plan && it.plan.trim() !== '';
+const mins = it => Math.max(0, parseInt(it?.dur, 10) || 0);
+function itemsOf(date) {
+  const rec = data[date];
+  if (!rec) return [];
+  return MEALS.map(m => rec.meals[m.key]).filter(hasPlan);
+}
+function fmtMin(m) {
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h}h ${r}m` : `${h}h`;
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  const weeks = weeksOf(view.year, view.month);
+  if (view.week >= weeks.length) view.week = weeks.length - 1;
+  document.getElementById('monthLabel').innerHTML = `<span class="mfull">${MONTH_NAMES[view.month]}</span><span class="mshort">${MONTH_NAMES[view.month].slice(0, 3)}</span> ${view.year}`;
+
+  const wk = weeks[view.week];
+  if (!wk.some(d => key(d) === view.day)) view.day = key(wk[0]);
+
+  document.getElementById('weekSel').innerHTML = weeks.map((w, i) => {
+    const a = w[0], b = w[w.length - 1];
+    const range = a.getDate() === b.getDate() ? `${a.getDate()}` : `${a.getDate()}–${b.getDate()}`;
+    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>Week ${i + 1} · ${range} ${MONTH_NAMES[b.getMonth()].slice(0, 3)}</option>`;
+  }).join('');
+  renderChips();
+
+  const cur = wk.find(d => key(d) === view.day);
+  document.getElementById('days').innerHTML = dayHTML(cur);
+  refreshDay();
+  renderBought();
+  renderGroceries();
+  updateDatalists();
+  showTab();
+}
+
+function hasData(date) {
+  const rec = data[date];
+  return !!rec && (MEALS.some(m => hasPlan(rec.meals[m.key])) || (rec.bought || []).length > 0 || !!rec.warmWater || !!rec.warmWaterNight || !!rec.soakAny);
+}
+function renderChips() {
+  const wk = weeksOf(view.year, view.month)[view.week];
+  document.getElementById('dayChips').innerHTML = wk.map(d => {
+    const k = key(d);
+    return `<button data-action="day" data-date="${k}" aria-label="${DAY_NAMES[d.getDay()]} ${d.getDate()}" class="${k === view.day ? 'active' : ''} ${k === todayKey() ? 'is-today' : ''}">${DAY_NAMES[d.getDay()].slice(0, 3)}<b>${d.getDate()}</b>${hasData(k) ? '<i class="dot"></i>' : ''}</button>`;
+  }).join('');
+}
+// suggestions from what you typed on earlier days
+function updateDatalists() {
+  const sets = Object.fromEntries(MEALS.map(m => [m.key, new Set()]));
+  const items = new Set();
+  for (const rec of Object.values(data)) {
+    for (const m of MEALS) { const pl = rec.meals?.[m.key]?.plan?.trim(); if (pl) sets[m.key].add(pl); }
+    for (const g of rec.bought || []) if (g.name) items.add(g.name);
+  }
+  for (const b of [...Object.values(groceries.week), ...Object.values(groceries.month)]) for (const g of b) if (g.name) items.add(g.name);
+  const opts = set => [...set].slice(-60).map(v => `<option value="${esc(v)}">`).join('');
+  document.getElementById('dl').innerHTML =
+    MEALS.map(m => `<datalist id="sug-${m.key}">${opts(sets[m.key])}</datalist>`).join('') + `<datalist id="sug-items">${opts(items)}</datalist>`;
+}
+
+const splitLabel = l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1)]; };
+const mhead = (label, right = '') => {
+  const [ico, name] = splitLabel(label);
+  const m = name.match(/^(.*?)\s*\((.*)\)$/);   // "Warm water (after dinner)" -> title + small subtitle
+  const title = m ? `${m[1]}<small>${m[2]}</small>` : name;
+  return `<div class="mhead"><span class="ico">${ico}</span><span class="mname">${title}</span>${right}</div>`;
+};
+const pills = (name, val, extra = '', dis = '') => `<div class="yn" role="radiogroup" aria-label="Done or not done">
+      <label class="pill y" title="Yes"><input type="radio" name="${name}" ${extra} value="yes" aria-label="Yes" ${val === 'yes' ? 'checked' : ''} ${dis}><span>✓</span></label>
+      <label class="pill n" title="No"><input type="radio" name="${name}" ${extra} value="no" aria-label="No" ${val === 'no' ? 'checked' : ''} ${dis}><span>✕</span></label>
+    </div>`;
+
+function dayHTML(d) {
+  const date = key(d);
+  const rec = data[date] || { meals: {} };
+  const isToday = date === todayKey();
+  return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}">
+    ${wwHTML(date, rec, 'warmWater', '💧 Warm water (morning)')}
+    ${MEALS.map(m => itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)).join('')}
+    <div class="section-title">🌙 After dinner</div>
+    ${wwHTML(date, rec, 'warmWaterNight', '💧 Warm water (after dinner)')}
+    ${yesNo(date, 'soakAny', rec.soakAny, '🫘 Anything to soak?')}
+    <div class="item meal m-soak" ${rec.soakAny === 'yes' ? '' : 'hidden'}>
+      ${mhead('🫘 What to soak')}
+      ${(rec.soak || []).map(k => `<div class="soakrow" data-date="${date}" data-id="${k.id}">
+        <div class="row">
+          <input class="txt" data-sfield="name" placeholder="e.g. Chana, almonds" value="${esc(k.name)}" aria-label="Item to soak">
+          ${pills(`sk-${date}-${k.id}`, k.done, 'data-soakdone')}
+          <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove">🗑️</button>
+        </div></div>`).join('')}
+      <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to soak</button>
+    </div>
+    <div class="copy-row"><button class="btn soft" data-action="copy-next">📋 Copy this menu to next day</button></div>
+  </article>`;
+}
+
+function yesNo(date, field, val, label) {
+  return `<div class="item meal m-soak" data-date="${date}">
+    ${mhead(label, pills(`${field}-${date}`, val, `data-rec="${field}"`))}
+  </div>`;
+}
+function wwHTML(date, rec, field, label) {
+  return `<div class="item meal m-water" data-date="${date}">
+    ${mhead(label, pills(`${field}-${date}`, rec[field], `data-rec="${field}"`))}
+    <label class="sublabel" for="${field}Added-${date}">What was added?</label>
+    <input class="txt" id="${field}Added-${date}" data-rfield="${field}Added" placeholder="e.g. lemon, honey, jeera" value="${esc(rec[field + 'Added'])}">
+  </div>`;
+}
+function itemHTML(date, slot, it, label, ph) {
+  const planned = hasPlan(it);
+  const isOther = !!it.instead && !INSTEAD_OPTIONS.includes(it.instead);
+  const dur = slot === 'dryfruits' ? '' : `<label class="dur"><input class="num" data-field="dur" type="number" min="0" step="5" inputmode="numeric" placeholder="0" value="${esc(it.dur)}" aria-label="Duration in minutes"><span>min</span></label>`;
+  return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
+    ${mhead(label, dur)}
+    <div class="row">
+      <input class="txt" data-field="plan" list="sug-${slot}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(it.plan)}" aria-label="Plan">
+      ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
+    </div>
+    <div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
+      <label>What was done instead?</label>
+      <select class="inst inst-sel" aria-label="What was done instead">
+        <option value="">Select…</option>
+        ${[...INSTEAD_OPTIONS].sort((a, b) => a.localeCompare(b)).map(o => `<option ${it.instead === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+        <option value="__other" ${isOther ? 'selected' : ''}>Other…</option>
+      </select>
+      <input class="inst inst-dish" data-field="detail" placeholder="What dish did you make?" value="${esc(it.detail)}" ${it.instead === DISH_OPTION ? '' : 'hidden'} style="margin-top:6px">
+      <input class="inst inst-other" data-field="instead" placeholder="Describe what happened instead" value="${isOther ? esc(it.instead) : ''}" ${isOther ? '' : 'hidden'} style="margin-top:6px">
+    </div>
+  </div>`;
+}
+
+function refreshDay() {
+  const total = itemsOf(view.day).reduce((t, it) => t + mins(it), 0);
+  const el = document.querySelector(`[data-daytotal="${view.day}"]`);
+  if (el) el.textContent = total ? `Planned ${fmtMin(total)}` : '';
+  renderChips();
+  renderStats();
+}
+
+/* ---------- deviation statistics ---------- */
+let sScope = 'day';
+const plainLabel = m => m.label.replace(/^\S+\s/, '');
+function renderStats() {
+  const weeks = weeksOf(view.year, view.month);
+  let days, label;
+  if (sScope === 'day') {
+    const d = new Date(view.day + 'T00:00');
+    days = [d]; label = `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}`;
+  } else if (sScope === 'week') {
+    days = weeks[view.week];
+    label = `Week ${view.week + 1} · ${days[0].getDate()}–${days[days.length - 1].getDate()} ${MONTH_NAMES[view.month].slice(0, 3)}`;
+  } else {
+    days = weeks.flat(); label = `${MONTH_NAMES[view.month]} ${view.year}`;
+  }
+  let planned = 0, done = 0, no = 0, minPlanned = 0, minDone = 0;
+  const meals = Object.fromEntries(MEALS.map(m => [m.key, { planned: 0, dev: 0, reasons: {} }]));
+  for (const d of days) {
+    const rec = data[key(d)];
+    if (!rec) continue;
+    for (const m of MEALS) {
+      const it = rec.meals[m.key];
+      if (!hasPlan(it)) continue;
+      planned++; meals[m.key].planned++; minPlanned += mins(it);
+      if (it.done === 'yes') { done++; minDone += mins(it); }
+      if (it.done !== 'no') continue;
+      no++; meals[m.key].dev++;
+      const r = !it.instead ? 'No reason selected' : INSTEAD_OPTIONS.includes(it.instead) ? it.instead : 'Other';
+      meals[m.key].reasons[r] = (meals[m.key].reasons[r] || 0) + 1;
+    }
+  }
+  const pending = planned - done - no;
+  const pct = planned - pending ? Math.round(done / (planned - pending) * 100) : null;
+  const devMeals = MEALS.filter(m => meals[m.key].dev > 0);
+  const cleanMeals = MEALS.filter(m => meals[m.key].planned > 0 && meals[m.key].dev === 0);
+  const mealBlock = m => {
+    const st = meals[m.key];
+    const rows = Object.entries(st.reasons).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) =>
+      `<div class="bar"><i style="width:${Math.round(n / st.dev * 100)}%"></i><span>${esc(k)}</span><b>${n}</b></div>`).join('');
+    return `<div class="meal-stat">
+      <div class="meal-head"><span>${m.label}</span><small class="dev">${st.dev} of ${st.planned} deviated</small></div>${rows}
+    </div>`;
+  };
+  const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
+  document.getElementById('stats').innerHTML = `
+    <div class="g-head"><h2>📊 Deviations</h2>
+      <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
+    <div class="g-sub">${label}</div>
+    <div class="summary st-tiles">
+      <div class="stat"><b>${planned}</b><span>Planned</span></div>
+      <div class="stat"><b>${done}</b><span>Followed plan</span></div>
+      <div class="stat ${no ? 'warn' : ''}"><b>${no}</b><span>Deviated</span></div>
+      <div class="stat"><b>${pct === null ? '–' : pct + '%'}</b><span>On plan</span></div>
+    </div>
+    ${minPlanned ? `<p class="g-sub">Time: ${fmtMin(minDone)} done of ${fmtMin(minPlanned)} planned</p>` : ''}
+    ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
+      ${devMeals.length ? `<h3>Deviations by meal</h3>${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
+      ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(plainLabel).join(', ')}</p>` : ''}
+      ${pending > 0 ? `<p class="g-sub">${pending} planned item${pending === 1 ? '' : 's'} not marked Yes/No yet.</p>` : ''}`}`;
+}
+
+/* ---------- shared money helpers ---------- */
+const priceOf = g => parseFloat(g.price) || 0;
+const money = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const sumPrice = list => list.reduce((t, g) => t + priceOf(g), 0);
+const addFields = (p, namePh) => `
+      <input class="txt g-name-in" id="${p}Name" list="sug-items" autocomplete="off" placeholder="${namePh}" aria-label="Item name">
+      <input class="txt g-qty" id="${p}Qty" placeholder="Qty (e.g. 2 kg)" aria-label="Quantity">
+      <input class="txt g-price" id="${p}Price" type="number" min="0" step="any" inputmode="decimal" placeholder="Price (₹)" aria-label="Price in rupees">`;
+const rowHTML = g => `<input class="g-edit g-q" data-edit="qty" value="${esc(g.qty)}" placeholder="Qty" aria-label="Quantity">
+        <label class="g-edit rs"><i>₹</i><input data-edit="price" type="number" min="0" step="any" inputmode="decimal" value="${esc(g.price)}" placeholder="–" aria-label="Price in rupees"></label>`;
+
+/* ---------- bought today (daily purchases) ---------- */
+function boughtList(create) {
+  const rec = create ? dayRec(view.day) : data[view.day];
+  if (!rec) return [];
+  return rec.bought || (create ? (rec.bought = []) : []);
+}
+function spendBetween(start, days) {   // total of daily purchases over `days` days from start (a Date)
+  const d = new Date(start); let t = 0;
+  for (let i = 0; i < days; i++, d.setDate(d.getDate() + 1)) t += sumPrice(data[key(d)]?.bought || []);
+  return t;
+}
+function weekSpendTotal() { return spendBetween(new Date(mondayKey(weeksOf(view.year, view.month)[view.week]) + 'T00:00'), 7); }
+function monthSpendTotal() { return spendBetween(new Date(view.year, view.month, 1), new Date(view.year, view.month + 1, 0).getDate()); }
+function renderBought() {
+  const list = boughtList(false);
+  const d = new Date(view.day + 'T00:00');
+  document.getElementById('bought').innerHTML = `
+    <div class="g-head"><h2>🧾 Bought on ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}</h2></div>
+    <div class="g-sub">${list.length} item${list.length === 1 ? '' : 's'} today${list.length ? ' · tap a quantity or price to edit' : ''}</div>
+    <div class="g-add">${addFields('b', 'What did you buy?')}
+      <button class="btn" data-action="b-add">Add</button>
+    </div>
+    <ul class="g-list">
+      ${list.map((g, i) => `<li data-i="${i}">
+        <span class="g-name" style="flex:1">${esc(g.name)}</span>
+        ${rowHTML(g)}
+        <button class="del" data-action="b-del" data-i="${i}" aria-label="Remove ${esc(g.name)}">×</button>
+      </li>`).join('') || '<li class="empty">Nothing recorded for this day.</li>'}
+    </ul>
+    <div class="summary spend one">
+      <div class="stat"><b>${money(sumPrice(list))}</b><span>Total spent on this day</span></div>
+    </div>`;
+}
+function addBought() {
+  const name = document.getElementById('bName');
+  if (!name.value.trim()) { name.focus(); return; }
+  boughtList(true).push({ name: name.value.trim(), qty: bQty.value.trim(), price: bPrice.value });
+  save(); renderBought();
+  document.getElementById('bName').focus();
+}
+
+/* ---------- groceries ---------- */
+let gScope = 'week';
+function mondayKey(days) {
+  const d = new Date(days[0]);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return key(d);
+}
+function groceryKey() {
+  return gScope === 'week'
+    ? mondayKey(weeksOf(view.year, view.month)[view.week])
+    : `${view.year}-${pad(view.month + 1)}`;
+}
+function groceryList() {
+  const bucket = groceries[gScope], k = groceryKey();
+  return bucket[k] || (bucket[k] = []);
+}
+function renderGroceries() {
+  const list = groceryList();
+  const bought = list.filter(g => g.bought).length;
+  const label = gScope === 'week' ? `Week ${view.week + 1}` : MONTH_NAMES[view.month];
+  document.getElementById('groceries').innerHTML = `
+    <div class="g-head">
+      <h2>🛒 Groceries</h2>
+      <div class="seg">
+        <button data-action="g-scope" data-scope="week" class="${gScope === 'week' ? 'active' : ''}">Week</button>
+        <button data-action="g-scope" data-scope="month" class="${gScope === 'month' ? 'active' : ''}">Month</button>
+      </div>
+    </div>
+    <div class="g-sub">${label} · ${bought} of ${list.length} bought</div>
+
+    <div class="g-add">${addFields('g', 'Item, e.g. Tomatoes')}
+      <button class="btn" data-action="g-add">Add</button>
+    </div>
+    <ul class="g-list">
+      ${list.map((g, i) => `<li data-i="${i}" class="${g.bought ? 'bought' : ''}">
+        <label><input type="checkbox" data-gi="${i}" ${g.bought ? 'checked' : ''}><span class="g-name">${esc(g.name)}</span></label>
+        ${rowHTML(g)}
+        <button class="del" data-action="g-del" data-i="${i}" aria-label="Remove ${esc(g.name)}">×</button>
+      </li>`).join('') || '<li class="empty">Nothing on the list yet.</li>'}
+    </ul>
+    <div class="spend-tile one">
+      <div><span>Spent this ${gScope}</span><b>${money(gScope === 'week' ? weekSpendTotal() : monthSpendTotal())}</b></div>
+    </div>`;
+}
+function addGrocery() {
+  const name = document.getElementById('gName');
+  if (!name.value.trim()) { name.focus(); return; }
+  groceryList().push({ name: name.value.trim(), qty: gQty.value.trim(), price: gPrice.value, bought: false });
+  saveGroceries(); renderGroceries();
+  document.getElementById('gName').focus();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && /^g(Name|Qty|Price)$/.test(e.target.id)) { e.preventDefault(); addGrocery(); }
+  if (e.key === 'Enter' && /^b(Name|Qty|Price)$/.test(e.target.id)) { e.preventDefault(); addBought(); }
+});
+
+/* ---------- undo toast ---------- */
+let toastTimer, undoFn = null;
+function toast(msg, undo) {
+  const t = document.getElementById('toast');
+  undoFn = undo;
+  t.innerHTML = `<span>${esc(msg)}</span><button data-action="undo">Undo</button>`;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+}
+
+/* ---------- events ---------- */
+const root = document;
+
+root.addEventListener('input', e => {
+  if (e.target.dataset?.rfield) {
+    dayRec(e.target.closest('[data-date]').dataset.date)[e.target.dataset.rfield] = e.target.value;
+    save(); return;
+  }
+  if (e.target.dataset?.sfield) {
+    const row = e.target.closest('.soakrow');
+    dayRec(row.dataset.date).soak.find(k => k.id === row.dataset.id).name = e.target.value;
+    save(); renderStats(); return;
+  }
+  const f = e.target.dataset?.field;
+  if (!f) return;
+  const itemEl = e.target.closest('.item');
+  const { date, slot } = itemEl.dataset;
+  const it = getItem(date, slot, true);
+  it[f] = e.target.value;
+  if (f === 'plan') {
+    const planned = hasPlan(it);
+    itemEl.querySelectorAll('.yn input').forEach(r => { r.disabled = !planned; });
+    itemEl.querySelector('.instead').hidden = !(planned && it.done === 'no');
+  }
+  save();
+  refreshDay();
+});
+
+root.addEventListener('change', e => {
+  if (e.target.dataset?.edit) {
+    const i = +e.target.closest('li').dataset.i;
+    const inBought = !!e.target.closest('#bought');
+    const list = inBought ? boughtList(true) : groceryList();
+    list[i][e.target.dataset.edit] = e.target.dataset.edit === 'qty' ? e.target.value.trim() : e.target.value;
+    if (inBought) { save(); renderBought(); } else { saveGroceries(); renderGroceries(); }
+    return;
+  }
+  if (e.target.dataset?.gi !== undefined) {
+    groceryList()[+e.target.dataset.gi].bought = e.target.checked;
+    saveGroceries(); renderGroceries();
+  } else if (e.target.dataset?.rec) {
+    dayRec(e.target.closest('[data-date]').dataset.date)[e.target.dataset.rec] = e.target.value;
+    if (e.target.dataset.rec === 'soakAny' && e.target.value === 'yes') {
+      const rec = dayRec(e.target.closest('[data-date]').dataset.date);
+      if (!rec.soak || !rec.soak.length) rec.soak = [{ id: Math.random().toString(36).slice(2, 9), name: '', done: null }];
+    }
+    save(); renderStats();
+    if (e.target.dataset.rec === 'soakAny') {
+      render();
+      if (e.target.value === 'yes') document.querySelector('.soakrow .txt')?.focus();
+    }
+  } else if (e.target.dataset?.soakdone !== undefined) {
+    const row = e.target.closest('.soakrow');
+    dayRec(row.dataset.date).soak.find(k => k.id === row.dataset.id).done = e.target.value;
+    save(); renderStats();
+  } else if (e.target.classList.contains('inst-sel')) {
+    const itemEl = e.target.closest('.item');
+    const it = getItem(itemEl.dataset.date, itemEl.dataset.slot, true);
+    const other = itemEl.querySelector('.inst-other'), dish = itemEl.querySelector('.inst-dish');
+    const v = e.target.value;
+    other.hidden = v !== '__other';
+    dish.hidden = v !== DISH_OPTION;
+    it.instead = v === '__other' ? other.value : v;
+    if (v === '__other') other.focus();
+    if (v === DISH_OPTION) dish.focus();
+    save(); renderStats();
+  } else if (e.target.type === 'radio') {
+    const itemEl = e.target.closest('.item');
+    const { date, slot } = itemEl.dataset;
+    const it = getItem(date, slot, true);
+    it.done = e.target.value;
+    itemEl.querySelector('.instead').hidden = it.done !== 'no';
+    save();
+    refreshDay();
+  } else if (e.target.id === 'weekSel') {
+    view.week = +e.target.value;
+    const wk = weeksOf(view.year, view.month)[view.week];
+    // keep the same weekday if the new week has it, otherwise first day
+    const same = wk.find(d => d.getDay() === new Date(view.day + 'T00:00').getDay());
+    view.day = key(same || wk[0]);
+    render();
+  } else if (e.target.id === 'importFile') {
+    importBackup(e.target.files[0]);
+    e.target.value = '';
+  }
+});
+
+let deferredPrompt = null;
+root.addEventListener('click', e => {
+  const menu = document.getElementById('menu');
+  if (!e.target.closest('#menu') && e.target.closest('[data-action]')?.dataset.action !== 'menu') menu.hidden = true;
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const a = btn.dataset.action;
+  if (a === 'undo') {
+    if (undoFn) undoFn();
+    undoFn = null; document.getElementById('toast').hidden = true;
+  } else if (a === 'menu') {
+    menu.hidden = !menu.hidden;
+  } else if (a === 'tab') {
+    prefs.tab = btn.dataset.tab; savePrefs(); showTab(); window.scrollTo({ top: 0 });
+  } else if (a === 'theme') {
+    prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme]; savePrefs(); applyPrefs();
+  } else if (a === 'size') {
+    prefs.size = prefs.size === 'large' ? 'normal' : 'large'; savePrefs(); applyPrefs();
+  } else if (a === 'copy-next') {
+    const cur = data[view.day];
+    const from = MEALS.filter(m => hasPlan(cur?.meals?.[m.key]));
+    if (!from.length) { alert('Nothing is planned for this day yet.'); return; }
+    const next = new Date(view.day + 'T00:00'); next.setDate(next.getDate() + 1);
+    const nk = key(next), nlabel = `${DAY_NAMES[next.getDay()].slice(0, 3)}, ${next.getDate()} ${MONTH_NAMES[next.getMonth()].slice(0, 3)}`;
+    const rec = dayRec(nk);
+    if (MEALS.some(m => hasPlan(rec.meals[m.key])) && !confirm(`Replace the meals already planned for ${nlabel} with this day's menu?`)) return;
+    const before = JSON.parse(JSON.stringify(rec.meals));
+    for (const m of from) { const it = cur.meals[m.key]; rec.meals[m.key] = { plan: it.plan, dur: it.dur, done: null, instead: '' }; }
+    save(); renderChips();
+    toast(`Menu copied to ${nlabel}`, () => { dayRec(nk).meals = before; save(); render(); });
+  } else if (a === 'prev-month' || a === 'next-month') {
+    view.month += a === 'next-month' ? 1 : -1;
+    if (view.month < 0) { view.month = 11; view.year--; }
+    if (view.month > 11) { view.month = 0; view.year++; }
+    view.week = 0;
+    if (view.year === now.getFullYear() && view.month === now.getMonth()) pickCurrentWeek();
+    render();
+  } else if (a === 'today') {
+    view.year = now.getFullYear(); view.month = now.getMonth(); pickCurrentWeek(); render();
+  } else if (a === 'day') {
+    view.day = btn.dataset.date; render(); window.scrollTo({ top: 0 });
+  } else if (a === 'add-soak') {
+    const rec = dayRec(btn.dataset.date);
+    (rec.soak || (rec.soak = [])).push({ id: Math.random().toString(36).slice(2, 9), name: '', done: null });
+    save(); render();
+    const rows = document.querySelectorAll('.soakrow .txt'); rows[rows.length - 1]?.focus();
+  } else if (a === 'del-soak') {
+    const row = btn.closest('.soakrow'), rec = dayRec(row.dataset.date);
+    const i = rec.soak.findIndex(k => k.id === row.dataset.id);
+    const [gone] = rec.soak.splice(i, 1);
+    save(); render();
+    toast(`Removed ${gone.name.trim() || 'soak item'}`, () => { rec.soak.splice(i, 0, gone); save(); render(); });
+  } else if (a === 's-scope') {
+    sScope = btn.dataset.scope; renderStats();
+  } else if (a === 'b-add') {
+    addBought();
+  } else if (a === 'b-del') {
+    const date = view.day, i = +btn.dataset.i;
+    const [gone] = boughtList(true).splice(i, 1); save(); renderBought(); renderChips();
+    toast(`Removed ${gone.name}`, () => { dayRec(date).bought.splice(i, 0, gone); save(); if (date === view.day) renderBought(); renderChips(); });
+  } else if (a === 'g-scope') {
+    gScope = btn.dataset.scope; renderGroceries();
+  } else if (a === 'g-add') {
+    addGrocery();
+  } else if (a === 'g-del') {
+    const list = groceryList(), i = +btn.dataset.i;
+    const [gone] = list.splice(i, 1); saveGroceries(); renderGroceries();
+    toast(`Removed ${gone.name}`, () => { list.splice(i, 0, gone); saveGroceries(); renderGroceries(); });
+  } else if (a === 'export') {
+    exportBackup();
+  } else if (a === 'import') {
+    document.getElementById('importFile').click();
+  } else if (a === 'install' && deferredPrompt) {
+    deferredPrompt.prompt(); deferredPrompt = null; btn.hidden = true;
+  }
+});
+
+/* ---------- backup ---------- */
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ days: data, groceries }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `menu-manager-backup-${todayKey()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function importBackup(file) {
+  if (!file) return;
+  try {
+    const obj = JSON.parse(await file.text());
+    if (typeof obj !== 'object' || Array.isArray(obj)) throw new Error();
+    if (!confirm('Replace everything currently saved on this device with this backup?')) return;
+    if (obj.days) { data = obj.days; groceries = obj.groceries || { week: {}, month: {} }; }
+    else data = obj;   // older backup format
+    save(); saveGroceries(); render();
+  } catch { alert('That file is not a valid Menu Manager backup.'); }
+}
+
+/* ---------- PWA ---------- */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('installBtn').hidden = false;
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+applyPrefs();
+render();

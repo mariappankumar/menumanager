@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu Manager</title>
+<meta name="theme-color" content="#2f7d5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Menu Manager">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="top-row">
+    <h1><img class="logo" src="icons/icon.svg" alt="" width="26" height="26"> Menu Manager</h1>
+    <div class="top-actions">
+    <button class="btn small" data-action="today">Today</button>
+    <div class="menu-wrap">
+      <button class="icon-btn" data-action="menu" aria-label="More options" aria-haspopup="true">⋯</button>
+      <div id="menu" class="menu" hidden>
+        <button id="installBtn" data-action="install" hidden>📲 Install app</button>
+        <button id="themeBtn" data-action="theme">🌓 Theme: Auto</button>
+        <button id="sizeBtn" data-action="size">🔤 Text size: Normal</button>
+        <button data-action="export">⬇️ Backup</button>
+        <button data-action="import">⬆️ Restore</button>
+      </div>
+    </div>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+  <div class="nav-row">
+    <button class="icon-btn" data-action="prev-month" aria-label="Previous month">‹</button>
+    <div class="month-label" id="monthLabel"></div>
+    <button class="icon-btn" data-action="next-month" aria-label="Next month">›</button>
+    <select id="weekSel" aria-label="Week"></select>
+  </div>
+  <nav class="chips" id="dayChips" aria-label="Days of the week"></nav>
+</header>
+
+<main>
+  <section id="days" class="days" data-tab-section="plan"></section>
+  <section id="bought" class="groceries" data-tab-section="spend"></section>
+  <section id="groceries" class="groceries" data-tab-section="groceries"></section>
+  <section id="stats" class="groceries" data-tab-section="summary"></section>
+</main>
+
+<div id="dl"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<nav class="tabbar" aria-label="Sections">
+  <button data-action="tab" data-tab="plan"><span>🍽️</span>Plan</button>
+  <button data-action="tab" data-tab="spend"><span>🧾</span>Today's Buy</button>
+  <button data-action="tab" data-tab="groceries"><span>🛒</span>Groceries</button>
+  <button data-action="tab" data-tab="summary"><span>📊</span>Summary</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
