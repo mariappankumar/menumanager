@@ -1,18 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="100" fill="#2f7d5b"/>
-  <rect x="48" y="378" width="416" height="30" rx="12" fill="#e4f2ea"/>
-  <rect x="62" y="140" width="188" height="248" rx="14" fill="#fff"/>
-  <rect x="262" y="140" width="188" height="248" rx="14" fill="#fff"/>
-  <g fill="#4fa878">
-    <circle cx="96" cy="205" r="10"/><rect x="118" y="199" width="108" height="12" rx="6"/>
-    <circle cx="96" cy="255" r="10"/><rect x="118" y="249" width="108" height="12" rx="6"/>
-    <circle cx="96" cy="305" r="10"/><rect x="118" y="299" width="108" height="12" rx="6"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f9a73"/><stop offset="1" stop-color="#215e46"/></linearGradient>
+    <linearGradient id="pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3f0"/></linearGradient>
+    <linearGradient id="pr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3f0"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6ecea"/><stop offset="1" stop-color="#9aa8a4"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8703a"/><stop offset="1" stop-color="#7a4a22"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+  <ellipse cx="256" cy="420" rx="190" ry="14" fill="#143d2d" opacity=".35"/>
+  <!-- book cover and page stack -->
+  <rect x="40" y="124" width="432" height="282" rx="22" fill="#1b5640"/>
+  <rect x="52" y="388" width="408" height="22" rx="8" fill="#f4efe3"/>
+  <path d="M60 398h392M60 403h392" stroke="#d9d2c0" stroke-width="2"/>
+  <!-- pages -->
+  <path d="M60 138q96-14 190 6v236q-94-18-190-6z" fill="url(#pl)"/>
+  <path d="M452 138q-96-14-190 6v236q94-18 190-6z" fill="url(#pr)"/>
+  <rect x="251" y="140" width="10" height="242" fill="#cfd9d3"/>
+  <rect x="255" y="140" width="2" height="242" fill="#a9b8b0"/>
+  <!-- bookmark ribbon -->
+  <path d="M240 380h16v42l-8-8-8 8z" fill="#e0674d"/>
+  <!-- left page: title + checklist -->
+  <rect x="84" y="170" width="86" height="12" rx="6" fill="#215e46"/>
+  <rect x="84" y="190" width="52" height="7" rx="3.5" fill="#b7d9c6"/>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="84" y="226" width="26" height="26" rx="7" stroke="#3f9a73" stroke-width="4"/>
+    <path d="M91 239l5 6 9-11" stroke="#3f9a73" stroke-width="5"/>
+    <rect x="84" y="276" width="26" height="26" rx="7" stroke="#3f9a73" stroke-width="4"/>
+    <path d="M91 289l5 6 9-11" stroke="#3f9a73" stroke-width="5"/>
+    <rect x="84" y="326" width="26" height="26" rx="7" stroke="#9dbfae" stroke-width="4"/>
   </g>
-  <g fill="#22604a">
-    <rect x="299" y="182" width="12" height="130" rx="6"/>
-    <circle cx="305" cy="340" r="32"/>
-    <polygon points="388,288 388,192 414,168 414,288"/>
-    <rect x="388" y="298" width="26" height="70" rx="8"/>
+  <rect x="124" y="233" width="104" height="10" rx="5" fill="#8fc2a8"/>
+  <rect x="124" y="283" width="88" height="10" rx="5" fill="#8fc2a8"/>
+  <rect x="124" y="333" width="98" height="10" rx="5" fill="#cfe0d6"/>
+  <!-- right page: ladle and knife crossed -->
+  <g transform="translate(322 262) rotate(-9)">
+    <rect x="-5" y="-96" width="10" height="112" rx="5" fill="#215e46"/>
+    <circle cx="0" cy="-86" r="3.2" fill="#e3efe8"/>
+    <path d="M-5 10h10l4 14h-18z" fill="#215e46"/>
+    <circle cx="0" cy="56" r="34" fill="#215e46"/>
+    <circle cx="0" cy="56" r="26" fill="#3f9a73"/>
+    <path d="M-17 48a20 20 0 0 1 14-14" stroke="#9fd6bb" stroke-width="4" stroke-linecap="round" fill="none"/>
   </g>
-  <circle cx="305" cy="340" r="17" fill="#e4f2ea"/>
+  <g transform="translate(398 258) rotate(9)">
+    <path d="M0 -102C15 -74 17 -34 15 8H-8V-58C-8 -80 -5 -92 0 -102Z" fill="url(#steel)" stroke="#6d7b77" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-2 -86C4 -64 6 -34 5 2" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+    <rect x="-10" y="8" width="27" height="9" rx="3" fill="#53625e"/>
+    <rect x="-8" y="17" width="23" height="76" rx="9" fill="url(#wood)"/>
+    <circle cx="3.5" cy="36" r="3.4" fill="#f1dfc2"/>
+    <circle cx="3.5" cy="72" r="3.4" fill="#f1dfc2"/>
+  </g>
 </svg>
