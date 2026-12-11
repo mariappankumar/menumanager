@@ -298,3 +298,28 @@ html{scroll-padding-top:0}
 main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-width:none;margin:0;
   padding:12px max(12px, calc((100% - 960px) / 2)) 20px}
 .tabbar{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto}
+
+/* ---------- meal header: a grid, so the name can never run under the duration / ✓ ✕ ---------- */
+.mhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;min-height:44px}
+.mhead .ico{grid-column:1}
+.mhead .mname{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhead .mname small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhead .hright,.mhead > .yn{grid-column:3;justify-self:end;margin-left:0}
+.hright{display:flex;align-items:center;flex-wrap:nowrap;gap:0}
+.hright > * + *{margin-left:8px}
+.hright .dur{display:block;position:relative;flex:0 0 64px;width:64px;min-width:64px;max-width:64px;margin-left:0}
+.hright .dur .num{width:64px;min-width:0;box-sizing:border-box}
+.hright .yn{display:flex;flex:0 0 auto}
+.hright .yn .pill + .pill{margin-left:6px}
+.hright .yn .pill span{width:36px;height:36px}
+.yn{gap:0}
+.yn .pill + .pill{margin-left:6px}
+.mhead .hright .yn{margin-left:8px}
+.mhead .hright .dur + .yn{margin-left:8px}
+.mhead .hright .dur:only-child{margin-left:0}
+@media (max-width:350px){
+  .mhead .mname{font-size:.88rem}
+  .hright .dur,.hright .dur .num{flex-basis:56px;width:56px;min-width:56px;max-width:56px}
+  .hright .yn .pill span{width:32px;height:32px}
+  .mhead{column-gap:7px}
+}
