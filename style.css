@@ -456,3 +456,20 @@ textarea.grow{resize:none;overflow:hidden;display:block;height:34px;min-height:3
 :root[data-theme=dark] .rv-bar{background:#3a3a36}
 #stats .g-head h2{white-space:nowrap;font-size:1rem}
 #stats .g-head .ico{font-size:1rem}
+
+/* Plan statistics: ring + legend */
+.donut-card{display:flex;align-items:center;gap:18px;padding:14px 16px}
+.donut{width:112px;height:112px;flex:0 0 auto}
+.donut circle{fill:none;stroke-width:11}
+.donut .d-bg{stroke:#e6e2da}.donut .d-ok{stroke:#4aa774}.donut .d-bad{stroke:#e0813a}
+.donut text{text-anchor:middle;fill:var(--green-d)}
+.donut .d-num{font-size:20px;font-weight:600}
+.donut .d-lbl{font-size:8.5px;fill:var(--muted)}
+.d-side{flex:1;min-width:0}
+.d-row{display:flex;align-items:center;padding:6px 0;font-size:.92rem}
+.d-row span{flex:1}
+.d-row b{font-weight:500;font-size:1rem;color:var(--green-d)}
+:root[data-theme=dark] .donut .d-bg{stroke:#3a3a36}
+#stats .g-head{gap:8px}
+#stats .g-head h2{font-size:.95rem;min-width:0}
+#stats .g-head .seg button{padding:0 10px}

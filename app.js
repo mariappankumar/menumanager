@@ -314,17 +314,22 @@ function renderStats() {
   };
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
   document.getElementById('stats').innerHTML = `
-    <div class="g-head"><h2><span class="ico">📋</span>Meal Review</h2>
+    <div class="g-head"><h2><span class="ico">📈</span>Plan statistics</h2>
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
     <div class="g-sub">${label}</div>
-    <div class="rv">
-      <div class="rv-bar" aria-hidden="true"><i class="ok" style="width:${planned ? done / planned * 100 : 0}%"></i><i class="bad" style="width:${planned ? no / planned * 100 : 0}%"></i></div>
-      <ul class="rv-list">
-        <li><span>Planned</span><b>${planned}</b></li>
-        <li><span><em class="dot ok"></em>Followed</span><b>${done}</b></li>
-        <li><span><em class="dot bad"></em>Deviated</span><b>${no}</b></li>
-        <li><span>On plan</span><b>${pct === null ? '–' : pct + '%'}</b></li>
-      </ul>
+    <div class="rv donut-card">
+      ${(() => { const C = 2 * Math.PI * 42, f = planned ? done / planned * C : 0, d = planned ? no / planned * C : 0;
+        return `<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="${pct === null ? 'No data' : pct + '% on plan'}">
+          <circle cx="50" cy="50" r="42" class="d-bg"/>
+          <circle cx="50" cy="50" r="42" class="d-ok" stroke-dasharray="${f} ${C}" transform="rotate(-90 50 50)"/>
+          <circle cx="50" cy="50" r="42" class="d-bad" stroke-dasharray="${d} ${C}" stroke-dashoffset="${-f}" transform="rotate(-90 50 50)"/>
+          <text x="50" y="52" class="d-num">${pct === null ? '–' : pct + '%'}</text>
+          <text x="50" y="66" class="d-lbl">on plan</text></svg>`; })()}
+      <div class="d-side">
+        <div class="d-row"><em class="dot"></em><span>Planned</span><b>${planned}</b></div>
+        <div class="d-row"><em class="dot ok"></em><span>Followed</span><b>${done}</b></div>
+        <div class="d-row"><em class="dot bad"></em><span>Deviated</span><b>${no}</b></div>
+      </div>
     </div>
     ${minPlanned ? `<p class="g-sub">Time: ${fmtMin(minDone)} done of ${fmtMin(minPlanned)} planned</p>` : ''}
     ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
