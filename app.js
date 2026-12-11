@@ -192,10 +192,10 @@ function dayHTML(d) {
   const isToday = date === todayKey();
   return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}">
     ${progressHTML(date)}
-    ${wwHTML(date, rec, 'warmWater', '💧 Warm water (morning)')}
+    ${wwHTML(date, rec, 'warmWater', '💧 Warm water')}
     ${MEALS.map(m => itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)).join('')}
     <div class="section-title">🌙 After dinner</div>
-    ${wwHTML(date, rec, 'warmWaterNight', '💧 Warm water (after dinner)')}
+    ${wwHTML(date, rec, 'warmWaterNight', '💧 Warm water')}
     ${yesNo(date, 'soakAny', rec.soakAny, '🫘 Anything to soak?')}
     <div class="item meal m-soak" ${rec.soakAny === 'yes' ? '' : 'hidden'}>
       ${mhead('🫘 What to soak')}
@@ -314,7 +314,7 @@ function renderStats() {
   };
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
   document.getElementById('stats').innerHTML = `
-    <div class="g-head"><h2><span class="ico">📊</span>Deviations</h2>
+    <div class="g-head"><h2><span class="ico">📊</span>Meal Review</h2>
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
     <div class="g-sub">${label}</div>
     <div class="summary st-tiles">
