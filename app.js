@@ -372,6 +372,7 @@ function renderGroceries() {
   const list = groceryList();
   const bought = list.filter(g => g.bought).length;
   const label = gScope === 'week' ? `Week ${view.week + 1}` : MONTH_NAMES[view.month];
+  const listTotal = sumPrice(list), boughtTotal = gScope === 'week' ? weekSpendTotal() : monthSpendTotal();
   document.getElementById('groceries').innerHTML = `
     <div class="g-head">
       <h2><span class="ico">🛒</span>Groceries</h2>
@@ -393,7 +394,7 @@ function renderGroceries() {
       </li>`).join('') || '<li class="empty">Nothing on the list yet.</li>'}
     </ul>
     <div class="spend-tile one">
-      <div><span>Spent this ${gScope}</span><b>${money(gScope === 'week' ? weekSpendTotal() : monthSpendTotal())}</b><small>Total of everything logged in Today's Buy</small></div>
+      <div><span>Spent this ${gScope}</span><b>${money(listTotal + boughtTotal)}</b><small>Grocery list ${money(listTotal)} + Today's Buy ${money(boughtTotal)}</small></div>
     </div>`;
 }
 function addGrocery() {
