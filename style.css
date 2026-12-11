@@ -538,3 +538,9 @@ main{background:var(--bg)}
 .rs{flex:0 0 74px;width:74px;justify-content:flex-start;gap:4px}
 .rs input{width:auto;flex:1 1 auto;min-width:0;text-align:left}
 input.g-edit.g-q{width:64px;flex:0 0 64px}
+
+/* qty and price as two separate small boxes */
+.g-edit{border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:8px;background:var(--field);height:32px;padding:0 8px}
+input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
+.rs{flex:0 0 84px;width:84px;gap:4px;padding:0 8px}
+.g-edit:focus-within,input.g-edit:focus{border-bottom-color:var(--green)}
