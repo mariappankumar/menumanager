@@ -365,3 +365,8 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
 .spend-tile{background:rgba(255,255,255,.7)}
 :root[data-theme=dark] .spend-tile{background:rgba(255,255,255,.06)}
 .progress b{background:linear-gradient(90deg,#6fbf93,#8fd0ae)}
+
+/* dry fruits: apricot orange, clearly apart from the yellow breakfast */
+.item.m-dryfruits{--accent:#e0813a;--tint:#fddcc4}
+:root[data-theme=dark] .item.m-dryfruits{--tint:#38261a}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) .item.m-dryfruits{--tint:#38261a}}
