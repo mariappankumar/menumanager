@@ -544,3 +544,8 @@ input.g-edit.g-q{width:64px;flex:0 0 64px}
 input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .rs{flex:0 0 84px;width:84px;gap:4px;padding:0 8px}
 .g-edit:focus-within,input.g-edit:focus{border-bottom-color:var(--green)}
+.rs{gap:1px}
+.rs i{margin-right:0}
+.rs input{padding-left:0;text-indent:0}
+.rs{gap:0 !important}
+.rs i{margin-right:3px !important}
