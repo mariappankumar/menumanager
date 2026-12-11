@@ -5,7 +5,7 @@ const GROC_KEY = 'menuManager.groceries.v1';
 const MEALS = [
   { key: 'dryfruits', label: '🥜 Dry fruits', ph: 'e.g. 5 almonds, 2 walnuts', noDur: true },
   { key: 'breakfast', label: '🍳 Breakfast', ph: 'e.g. Idli & sambar' },
-  { key: 'fruit',     label: ':litchi: Midday Fruit', ph: 'e.g. Papaya' },
+  { key: 'fruit',     label: '🍒 Midday Fruit', ph: 'e.g. Papaya' },
   { key: 'lunch',     label: '🍛 Lunch', ph: 'e.g. Rice, dal, poriyal' },
   { key: 'snack',     label: '☕ Evening Snack', ph: 'e.g. Sundal & tea' },
   { key: 'dinner',    label: '🌙 Dinner', ph: 'e.g. Chapati & kurma' },
