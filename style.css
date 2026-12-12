@@ -644,3 +644,8 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .g-list li .del{min-width:32px;width:32px;padding:0}
 .g-list li > label{gap:8px}
 .g-list li .g-name{font-size:.95rem}
+
+/* Groceries: title, toggle and add-boxes stay put while the list scrolls */
+.g-top{position:sticky;top:0;z-index:5;background:var(--tint,var(--card));margin:-12px -14px 0;padding:12px 14px 10px;border-radius:10px 10px 0 0;box-shadow:0 6px 8px -6px rgba(30,70,85,.28)}
+.g-top{top:-12px;padding-top:24px;margin-top:-24px;border-radius:0}
+.groceries{border-top-left-radius:10px;border-top-right-radius:10px}

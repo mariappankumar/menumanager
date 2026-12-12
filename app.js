@@ -436,6 +436,7 @@ function renderGroceries() {
     ? sumPrice(list) + weekSpendTotal()
     : sumPrice(groceries.month[`${view.year}-${pad(view.month + 1)}`] || []) + weekListsTotal + monthSpendTotal();
   document.getElementById('groceries').innerHTML = `
+    <div class="g-top">
     <div class="g-head">
       <h2><span class="ico">🛒</span>Groceries</h2>
       <div class="seg">
@@ -447,6 +448,7 @@ function renderGroceries() {
 
     <div class="g-add">${addFields('g', 'Item, e.g. Tomatoes')}
       <button class="btn" data-action="g-add">Add</button>
+    </div>
     </div>
     <ul class="g-list">
       ${list.map((g, i) => `<li data-i="${i}" class="${g.bought ? 'bought' : ''}">
