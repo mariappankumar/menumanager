@@ -219,7 +219,7 @@ function dayHTML(d) {
         <div class="row">
           <input class="txt" data-sfield="name" placeholder="e.g. Soak chana, chop onions" value="${esc(k.name)}" aria-label="Item to prep">
           ${pills(`sk-${date}-${k.id}`, k.done, 'data-soakdone')}
-          <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove">🗑️</button>
+          <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M6.5 7l.8 11.2a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10 11v5M14 11v5"/></svg></button>
         </div></div>`).join('')}
       <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to prep</button>
     </div>

@@ -626,3 +626,6 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 @media (prefers-color-scheme: dark){:root:not([data-theme]) .copy-row .btn{background:#1b3640;color:#a9d6e2;border-color:#4f93a7}}
 
 .copy-row .btn{font-size:.88rem;padding:10px}
+
+.soakrow .del{color:#7d5778;display:flex;align-items:center;justify-content:center}
+.soakrow .del svg{display:block}
