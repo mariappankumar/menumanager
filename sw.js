@@ -1,4 +1,4 @@
-const CACHE = 'menu-manager-v99';
+const CACHE = 'menu-manager-v100';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
