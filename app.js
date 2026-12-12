@@ -245,7 +245,8 @@ const IDLI = '<svg class="cicon" viewBox="0 0 24 24" width="1.15em" height="1.15
 const THALI = '<svg class="cicon" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#eef2f3" stroke="#9fb0b5" stroke-width="1.2"/><circle cx="12" cy="12" r="8" fill="none" stroke="#c7d3d6" stroke-width=".8"/><circle cx="7.6" cy="8.4" r="2.2" fill="#e8c26a" stroke="#b99a45" stroke-width=".8"/><circle cx="12" cy="6.4" r="2.2" fill="#c96b4a" stroke="#9c4c33" stroke-width=".8"/><circle cx="16.4" cy="8.4" r="2.2" fill="#f4ecd0" stroke="#c9bd94" stroke-width=".8"/><path d="M5.8 17.6c0-2.2 1.6-3.4 3.4-3.4s3.4 1.2 3.4 3.4z" fill="#fff" stroke="#c9c9c0" stroke-width=".8"/><circle cx="16" cy="15.8" r="2.8" fill="#e3c28d" stroke="#b9945a" stroke-width=".8"/></svg>';
 const ROTI = '<svg class="cicon" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><circle cx="10.5" cy="12.5" r="8.6" fill="#3d4a50"/><path d="M18.6 15.6l3.8 2.5" stroke="#3d4a50" stroke-width="2.3" stroke-linecap="round"/><path d="M10.5 6.2c1.2-.6 2.4-.2 3.2.5.8-.5 2-.3 2.7.5.9.1 1.6.9 1.5 1.9.9.7 1 2 .3 2.9.3 1 0 2.1-.9 2.7-.2 1-1.2 1.7-2.2 1.6-.7.8-1.9 1-2.8.5-.9.6-2.1.4-2.8-.4-1 .2-2-.4-2.3-1.4-1-.2-1.7-1.2-1.4-2.2-.8-.7-.9-2-.2-2.8-.2-1 .4-2 1.4-2.3.2-.9 1-1.5 1.9-1.4.4-.3.9-.4 1.6-.1z" fill="#efc487" stroke="#b9853f" stroke-width=".8"/><ellipse cx="9.6" cy="10.6" rx="3.4" ry="2.2" fill="#f8e0b4" opacity=".9"/><circle cx="8" cy="11.8" r=".8" fill="#a8672a"/><circle cx="12.6" cy="13.6" r=".9" fill="#a8672a"/><circle cx="10.4" cy="15.2" r=".7" fill="#a8672a"/><circle cx="13.8" cy="10.2" r=".6" fill="#a8672a"/></svg>';
 const TOQUE = '<svg class="cicon" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><path d="M7 13c-2.6-.6-3.6-3-2.6-5 .8-1.6 2.6-2.2 4-1.6.5-2.2 2-3.4 3.6-3.4s3.1 1.2 3.6 3.4c1.4-.6 3.2 0 4 1.6 1 2-.1 4.4-2.6 5z" fill="#2f8fa6" stroke="#1d6a7e" stroke-width="1" stroke-linejoin="round"/><path d="M7 13h10v7.2a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" fill="#2f8fa6" stroke="#1d6a7e" stroke-width="1" stroke-linejoin="round"/><path d="M10 6v6M14 6v6" stroke="#8cc9d8" stroke-width="1" stroke-linecap="round"/><path d="M7 16.4h10v2.4H7z" fill="#fff"/></svg>';
-const ICONS = { ':toque:': TOQUE, ':litchi:': LITCHI, ':idli:': IDLI, ':thali:': THALI, ':roti:': ROTI };
+const GLASS = '<svg class="cicon" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><path d="M9.5 1.6c-.8.8.8 1.4 0 2.4M14.5 1.6c-.8.8.8 1.4 0 2.4" stroke="#9aa9ae" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M6 7h12l-1.4 13a1 1 0 0 1-1 .9H8.4a1 1 0 0 1-1-.9z" fill="#e3f2f8" stroke="#8fa3aa" stroke-width="1" stroke-linejoin="round"/><path d="M6.8 12h10.4l-.8 8a1 1 0 0 1-1 .9H8.6a1 1 0 0 1-1-.9z" fill="#8fc7e0"/></svg>';
+const ICONS = { ':glass:': GLASS, ':toque:': TOQUE, ':litchi:': LITCHI, ':idli:': IDLI, ':thali:': THALI, ':roti:': ROTI };
 const iconHTML = t => ICONS[t] || t;
 const splitLabel = l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1)]; };
 const mhead = (label, right = '') => {
@@ -265,10 +266,10 @@ function dayHTML(d) {
   const isToday = date === todayKey();
   return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}">
     ${progressHTML(date)}
-    ${wwHTML(date, rec, 'warmWater', '💧 Warm water')}
+    ${wwHTML(date, rec, 'warmWater', ':glass: Warm water')}
     ${MEALS.map(m => itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)).join('')}
     <div class="section-title">🌙 After dinner</div>
-    ${wwHTML(date, rec, 'warmWaterNight', '💧 Warm water')}
+    ${wwHTML(date, rec, 'warmWaterNight', ':glass: Warm water')}
     ${yesNo(date, 'soakAny', rec.soakAny, ':toque: Prep for tomorrow?')}
     <div class="item meal m-soak" ${rec.soakAny === 'yes' ? '' : 'hidden'}>
       ${mhead(':toque: What to prep')}
