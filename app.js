@@ -387,7 +387,7 @@ function renderBought() {
       ${list.map((g, i) => `<li data-i="${i}">
         <span class="g-name" style="flex:1">${esc(g.name)}</span>
         ${rowHTML(g)}
-        <button class="del" data-action="b-del" data-i="${i}" aria-label="Remove ${esc(g.name)}">×</button>
+        <button class="del" data-action="b-del" data-i="${i}" aria-label="Remove ${esc(g.name)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/></svg></button>
       </li>`).join('') || '<li class="empty">Nothing recorded for this day.</li>'}
     </ul>
     <div class="summary spend one">
@@ -445,7 +445,7 @@ function renderGroceries() {
       ${list.map((g, i) => `<li data-i="${i}" class="${g.bought ? 'bought' : ''}">
         <label><input type="checkbox" data-gi="${i}" ${g.bought ? 'checked' : ''}><span class="g-name">${esc(g.name)}</span></label>
         ${rowHTML(g)}
-        <button class="del" data-action="g-del" data-i="${i}" aria-label="Remove ${esc(g.name)}">×</button>
+        <button class="del" data-action="g-del" data-i="${i}" aria-label="Remove ${esc(g.name)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/></svg></button>
       </li>`).join('') || '<li class="empty">Nothing on the list yet.</li>'}
     </ul>
     <div class="spend-tile one">
