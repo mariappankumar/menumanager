@@ -549,3 +549,18 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .rs input{padding-left:0;text-indent:0}
 .rs{gap:0 !important}
 .rs i{margin-right:3px !important}
+
+/* calmer, more grown-up accents: same pastel cards, quieter stripes / toggles / buttons */
+.item.m-water{--accent:#7ea3c4}.item.m-dryfruits{--accent:#d1a07a}.item.m-breakfast{--accent:#cdb872}.item.m-fruit{--accent:#d28f8f}
+.item.m-lunch{--accent:#7fae93}.item.m-snack{--accent:#a495bb}.item.m-dinner{--accent:#8b95c2}.item.m-soak{--accent:#ad957b}
+#bought{--accent:#8b95c2}#groceries{--accent:#9887b0}#stats{--accent:#8b95c2}
+.groceries .seg{border-color:color-mix(in srgb,var(--accent) 70%,#fff)}
+.groceries .seg button{color:color-mix(in srgb,var(--accent) 75%,#333)}
+.groceries .seg button.active{background:color-mix(in srgb,var(--accent) 85%,#555);color:#fff}
+.groceries .btn{background:color-mix(in srgb,var(--accent) 85%,#555)}
+.progress b{background:#8fbfa4}
+/* softer ✓ / ✕ fills and quieter text colours */
+.pill input:checked+span{filter:saturate(.7)}
+.donut .d-ok{stroke:#7fb094}.donut .d-bad{stroke:#d1a07a}
+.dot.ok{background:#7fb094}.dot.bad{background:#d1a07a}
+.chips button{background:rgba(255,255,255,.14)}
