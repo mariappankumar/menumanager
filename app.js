@@ -854,10 +854,19 @@ if ('serviceWorker' in navigator) {
     const d = y - last; last = y;
     run = (d > 0) === (run > 0) ? run + d : d;
     const toEnd = room - y, folded = bar.classList.contains('compact');
-    if (!folded && run > 24 && y > 80 && toEnd > 220) { bar.classList.add('compact'); run = 0; }
-    else if (folded && ((run < -24 && toEnd > 80) || y < 8)) { bar.classList.remove('compact'); run = 0; }
+    if (!folded && run > 24 && y > 80 && toEnd > 220) { window.__setCompact(true); run = 0; }
+    else if (folded && ((run < -24 && toEnd > 80) || y < 8)) { window.__setCompact(false); run = 0; }
   }, { passive: true });
-  document.addEventListener('click', e => { if (e.target.closest('[data-action="tab"]')) bar.classList.remove('compact'); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-action="tab"]')) setCompact(false); });
+  // measure the title bar so the page can start right below it
+  const navRow = bar.querySelector('.nav-row'), chips = bar.querySelector('.chips'), root = document.documentElement;
+  function measure() {
+    root.style.setProperty('--bar-h', bar.offsetHeight + 'px');
+    root.style.setProperty('--nav-h', Math.max(0, chips.offsetTop - navRow.offsetTop) + 'px');
+  }
+  new ResizeObserver(measure).observe(bar); measure();
+  function setCompact(on) { bar.classList.toggle('compact', on); root.classList.toggle('bar-compact', on); }
+  window.__setCompact = setCompact;
 })();
 
 applyPrefs();

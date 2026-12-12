@@ -728,3 +728,21 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 #stats .stat-tile h3{margin-top:12px}
 :root[data-theme=dark] #stats .stat-tile,:root[data-theme=dark] #stats .cook-card{background:#1b3640;border-color:#2c5563;border-left-color:#4f93a7}
 :root[data-theme=dark] #stats .eatout-card{background:#2a2030;border-color:#4a3550;border-left-color:#9d7a98}
+
+/* ---------- smoother scrolling ----------
+   The title bar no longer changes the size of the scrolling area. It floats over the page; folding
+   only slides/clips it (compositor work), so scrolling and momentum are not interrupted. */
+body{position:relative}
+.topbar{position:absolute;top:0;left:0;right:0;z-index:10;flex:none;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transition:clip-path .2s ease,-webkit-clip-path .2s ease;will-change:clip-path}
+.topbar.compact{-webkit-clip-path:inset(0 0 var(--nav-h,40px) 0);clip-path:inset(0 0 var(--nav-h,40px) 0)}
+.topbar .nav-row,.topbar.compact .nav-row{max-height:none;overflow:visible;padding-bottom:6px;transition:transform .2s ease,opacity .2s ease}
+.topbar .chips{transition:transform .2s ease}
+.topbar.compact .nav-row{transform:translateY(-100%);opacity:0;pointer-events:none}
+.topbar.compact .chips{transform:translateY(calc(-1 * var(--nav-h,40px)))}
+main{padding-top:calc(var(--bar-h,128px) + 12px)}
+:root{--bar-vis:var(--bar-h,128px)}
+:root.bar-compact{--bar-vis:calc(var(--bar-h,128px) - var(--nav-h,40px))}
+.g-top,.g-top{top:calc(var(--bar-vis) - 12px);transition:top .2s ease}
+main{contain:layout paint;transform:translateZ(0)}
+/* sticky offsets are measured from the scroller's padding edge, so subtract main's top padding */
+.g-top{top:calc(var(--bar-vis) - var(--bar-h,128px) - 24px)}
