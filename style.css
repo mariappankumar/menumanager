@@ -766,3 +766,43 @@ main{contain:layout paint;transform:translateZ(0)}
 :root[data-theme=dark] .glance{background:#1b3640;border-color:#2c5563;color:#8cc9d8}
 :root[data-theme=dark] #stats button.meal-head{background:#16303a;border-color:#2c5563;color:#cfe1e7}
 :root[data-theme=dark] .top-reasons em{background:#33283a;color:#d5b6d0}
+
+/* Plan Stats: ranked "Why plans changed" list */
+.why{margin:2px 0 4px}
+.why-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.9rem;color:#3c4f56}
+.why-row>span{flex:1;min-width:0}
+.why-row .rank{flex:0 0 22px;height:22px;border-radius:50%;background:#c9b0c4;color:#fff;font:700 .72rem system-ui;display:grid;place-items:center;font-style:normal}
+.why-row .rank.hi{background:#9d7a98}
+.why-bar{flex:0 0 64px;height:6px;border-radius:4px;background:#e4d4e1;overflow:hidden;display:block}
+.why-bar u{display:block;height:100%;background:#9d7a98;text-decoration:none}
+.why-row b{flex:0 0 18px;text-align:right;font-weight:700;color:#3c4f56}
+.why-more{margin:2px 0 0;font-size:.78rem;color:#8a9aa0;text-align:center}
+.why-toggle{display:block;width:100%;margin:6px 0 4px;padding:7px;background:none;border:0;color:#2f7184;font:600 .85rem system-ui;cursor:pointer;text-align:center}
+:root[data-theme=dark] .why-row{color:#cfe1e7}
+:root[data-theme=dark] .why-row b{color:#cfe1e7}
+:root[data-theme=dark] .why-bar{background:#33283a}
+
+/* Plan Stats: meal chips under the ranked list */
+.meal-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 8px;margin-top:6px;border-top:1px solid #bfd6dd;-webkit-overflow-scrolling:touch}
+.mchip{flex:0 0 auto;border-radius:16px;padding:5px 11px;font:600 .85rem system-ui;background:#fff;color:#2f7184;border:1px solid #6aa3b4;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.mchip.on{background:#4f93a7;color:#fff}
+.meal-pane{background:#fff;border-radius:10px;padding:10px 12px}
+.meal-pane .meal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.meal-pane .bar{margin-top:6px}
+:root[data-theme=dark] .mchip{background:#16303a;color:#8cc9d8}
+:root[data-theme=dark] .mchip.on{background:#2f6f82;color:#fff}
+:root[data-theme=dark] .meal-pane{background:#16303a}
+
+/* Eating-out column chart */
+.ecols{display:flex;align-items:flex-end;justify-content:space-around;gap:4px;margin-top:8px;padding-top:4px;border-bottom:1px solid #d9c3d4}
+.ec{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.ec-v{font-size:.68rem;font-weight:700;color:#5d3f59;white-space:nowrap;min-height:.9em}
+.ec-bar{display:block;width:min(26px,70%);border-radius:6px 6px 0 0;background:#9d7a98}
+.ec-bar.z{background:#e4d4e1}
+.ec-l{font-size:.75rem;font-weight:600;color:#7d5778;position:relative;top:20px;margin-top:-20px}
+.ecols{margin-bottom:22px}
+:root[data-theme=dark] .ecols{border-color:#4a3550}
+:root[data-theme=dark] .ec-v{color:#d5b6d0}
+:root[data-theme=dark] .ec-l{color:#b99bb4}
+:root[data-theme=dark] .ec-bar{background:#a98aa4}
+:root[data-theme=dark] .ec-bar.z{background:#4a3550}

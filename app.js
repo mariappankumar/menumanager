@@ -381,6 +381,7 @@ function refreshDay() {
 
 /* ---------- deviation statistics ---------- */
 let sScope = 'day';
+let selMeal = null;
 const openMeals = new Set();   // meals whose reasons are expanded in Plan Stats
 const plainLabel = m => m.label.replace(/^\S+\s/, '');
 // minutes spent cooking: every meal with a duration, except ones skipped (not hungry / ate outside)
@@ -436,7 +437,8 @@ function renderStats() {
   const devMeals = MEALS.filter(m => meals[m.key].dev > 0);
   if (sScope !== 'day') devMeals.sort((a, b) => meals[b.key].dev - meals[a.key].dev);   // biggest first
   const topReasons = (() => { const t = {}; devMeals.forEach(m => Object.entries(meals[m.key].reasons).forEach(([k, n]) => { t[k] = (t[k] || 0) + n; }));
-    return Object.entries(t).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).filter(([, n]) => n > 1).slice(0, 3); })();
+    return Object.entries(t).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5); })();
+  const reasonKinds = (() => { const t = new Set(); devMeals.forEach(m => Object.keys(meals[m.key].reasons).forEach(k => t.add(k))); return t.size; })();
   const cleanMeals = MEALS.filter(m => meals[m.key].planned > 0 && meals[m.key].dev === 0);
   const mealBlock = m => {
     const st = meals[m.key];
@@ -455,6 +457,9 @@ function renderStats() {
     if (c.total) bits.push(`<button class="glance" data-action="s-jump" data-target=".cook-card">\u23F1\uFE0F <b>${fmtMin(c.total)}</b> cooking</button>`);
     if (o.count) bits.push(`<button class="glance eat" data-action="s-jump" data-target=".eatout-card">\uD83C\uDF7D\uFE0F <b>${money(o.total)}</b> eating out</button>`);
     return bits.length ? `<div class="glances">${bits.join('')}</div>` : ''; })();
+  const cur = devMeals.find(m => m.key === selMeal) || devMeals[0];
+  const curRows = cur ? Object.entries(meals[cur.key].reasons).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) =>
+    `<div class="bar"><i style="width:${Math.round(n / meals[cur.key].dev * 100)}%"></i><span>${esc(k)}</span><b>${n}</b></div>`).join('') : '';
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
   document.getElementById('stats').innerHTML = `
     <div class="g-head"><h2><span class="ico">📈</span>Plan statistics</h2>
@@ -477,7 +482,11 @@ function renderStats() {
       </div>
     </div>
     ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
-      ${devMeals.length ? `<h3>Deviations by meal</h3>${sScope !== 'day' && topReasons.length > 0 ? `<div class="top-reasons"><span>Most common</span>${topReasons.map(([k, n]) => `<em>${esc(k.replace('Ate outside \u2013 ', 'Ate out: '))} <b>${n}</b></em>`).join('')}</div>` : ''}${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
+      ${devMeals.length ? (sScope === 'day' ? `<h3>Deviations by meal</h3>${devMeals.map(mealBlock).join('')}` : `<h3>Why plans changed</h3>
+        <div class="why">${topReasons.map(([k, n], idx) => `<div class="why-row"><em class="rank ${idx < 3 ? 'hi' : ''}">${idx + 1}</em><span>${esc(k.replace('Ate outside \u2013 ', 'Ate out: '))}</span><i class="why-bar"><u style="width:${Math.round(n / topReasons[0][1] * 100)}%"></u></i><b>${n}</b></div>`).join('')}</div>
+        ${reasonKinds > topReasons.length ? `<p class="why-more">+${reasonKinds - topReasons.length} more reason${reasonKinds - topReasons.length === 1 ? '' : 's'} \u2013 tap a meal below</p>` : ''}
+        <div class="meal-chips" role="tablist">${devMeals.map(m => `<button class="mchip ${m.key === cur.key ? 'on' : ''}" data-action="pick-meal" data-meal="${m.key}" role="tab" aria-selected="${m.key === cur.key}">${iconHTML(m.label.split(" ")[0])} ${meals[m.key].dev}</button>`).join('')}</div>
+        <div class="meal-pane"><div class="meal-head"><span>${iconHTML(cur.label.split(" ")[0])} ${plainLabel(cur)}</span><small class="dev">${meals[cur.key].dev} of ${meals[cur.key].planned} deviated</small></div>${curRows}</div>`) : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
       ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(m => plainLabel(m).replace(/ /g, '\u00a0')).join(', ')}</p>` : ''}
       ${pending > 0 ? `<p class="g-sub">${pending} planned item${pending === 1 ? '' : 's'} not marked Yes/No yet.</p>` : ''}`}
     </div>
@@ -488,8 +497,13 @@ function renderStats() {
       else items = weeks.map((w, n) => ({ l: 'W' + (n + 1), m: cookTime(w).total }));
       return `<div class="cook-card"><div class="eo-top"><span>\u23F1\uFE0F Time spent cooking</span><b>${fmtMin(c.total)}</b></div>${lollipopHTML(items)}</div>`; })()}
     ${(() => { const o = outsideSpend(days); if (!o.count) return '';
-      const rows = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(m => `<div class="bar"><i style="width:${o.total ? Math.round(o.byMeal[m.key] / o.total * 100) : 0}%"></i><span>${plainLabel(m)}</span><b>${money(o.byMeal[m.key])}</b></div>`).join('');
-      return `<div class="eatout-card"><div class="eo-top"><span>🍽️ Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div>${rows}</div>`; })()}`;
+      let items;
+      if (sScope === 'day') items = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(m => ({ l: plainLabel(m).split(' ')[0], m: o.byMeal[m.key] }));
+      else if (sScope === 'week') items = days.map(d => ({ l: DAY_NAMES[d.getDay()][0], m: outsideSpend([d]).total }));
+      else items = weeks.map((w, n) => ({ l: 'W' + (n + 1), m: outsideSpend(w).total }));
+      const mx = Math.max(...items.map(i => i.m), 1);
+      const cols = items.map(i => `<div class="ec"><span class="ec-v">${i.m ? '\u20B9' + Math.round(i.m).toLocaleString('en-IN') : ''}</span><i class="ec-bar ${i.m ? '' : 'z'}" style="height:${i.m ? Math.max(8, Math.round(i.m / mx * 70)) : 4}px"></i><span class="ec-l">${i.l}</span></div>`).join('');
+      return `<div class="eatout-card"><div class="eo-top"><span>\uD83C\uDF7D\uFE0F Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div><div class="ecols">${cols}</div></div>`; })()}`;
 }
 
 /* ---------- shared money helpers ---------- */
@@ -803,6 +817,8 @@ root.addEventListener('click', e => {
     const [gone] = rec.soak.splice(i, 1);
     save(); render();
     toast(`Removed ${gone.name.trim() || 'soak item'}`, () => { rec.soak.splice(i, 0, gone); save(); render(); });
+  } else if (a === 'pick-meal') {
+    selMeal = btn.dataset.meal; renderStats();
   } else if (a === 'toggle-meal') {
     const k = btn.dataset.meal; openMeals.has(k) ? openMeals.delete(k) : openMeals.add(k); renderStats();
   } else if (a === 's-jump') {
