@@ -214,14 +214,14 @@ function dayHTML(d) {
     ${wwHTML(date, rec, 'warmWaterNight', '💧 Warm water')}
     ${yesNo(date, 'soakAny', rec.soakAny, '🫘 Prep for tomorrow?')}
     <div class="item meal m-soak" ${rec.soakAny === 'yes' ? '' : 'hidden'}>
-      ${mhead('🫘 What to soak')}
+      ${mhead('🫘 What to prep')}
       ${(rec.soak || []).map(k => `<div class="soakrow" data-date="${date}" data-id="${k.id}">
         <div class="row">
-          <input class="txt" data-sfield="name" placeholder="e.g. Chana, almonds" value="${esc(k.name)}" aria-label="Item to soak">
+          <input class="txt" data-sfield="name" placeholder="e.g. Soak chana, chop onions" value="${esc(k.name)}" aria-label="Item to prep">
           ${pills(`sk-${date}-${k.id}`, k.done, 'data-soakdone')}
           <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove">🗑️</button>
         </div></div>`).join('')}
-      <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to soak</button>
+      <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to prep</button>
     </div>
     <div class="copy-row"><button class="btn soft" data-action="copy-next">📋 Copy this menu to next day</button></div>
   </article>`;
