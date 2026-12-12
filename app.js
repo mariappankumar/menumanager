@@ -22,6 +22,14 @@ const INSTEAD_OPTIONS = [
 // "What was done instead?" choices, specific to each kind of meal.
 // `ask` lists the choices that open a follow-up box (choice -> its question).
 const INSTEAD_BY_SLOT = {
+  breakfast: {
+    options: ['Had a different breakfast', 'Ate outside', 'Had only tea / coffee', 'Not hungry', 'Ingredients not available', 'Lazy to make breakfast', 'Had work early', 'Family or Friends meet'],
+    ask: { 'Had a different breakfast': 'What did you have?', 'Ate outside': 'What did you have?' },
+  },
+  lunch: {
+    options: ['Made a different dish', 'Ate outside', 'Ingredients not available', 'Lazy to cook', 'Not hungry', 'Family or Friends meet', 'Had other work outside'],
+    ask: { 'Made a different dish': 'What dish did you make?', 'Ate outside': 'What did you have?' },
+  },
   fruit: {
     options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available'],
     ask: { 'Had different fruit': 'Which fruit did you have?', 'Had different snack': 'Which snack did you have?' },
