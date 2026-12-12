@@ -270,8 +270,6 @@ function progressHTML(date) {
   const mins_ = its.reduce((t, it) => t + mins(it), 0);
   if (!n) return '<div class="progress" data-progress><span>No meals planned yet</span></div>';
   const bits = [`${done} of ${n} meals done as planned`];
-  if (dev) bits.push(`${dev} different`);
-  if (mins_) bits.push(fmtMin(mins_));
   return `<div class="progress" data-progress><span>${bits.join(' · ')}</span><i><b style="width:${Math.round(done / n * 100)}%"></b></i></div>`;
 }
 
