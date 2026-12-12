@@ -683,3 +683,7 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .inst-line{align-items:flex-start}
 .inst-line .spent{flex:0 0 88px !important;margin:0 !important}
 .item.meal .instead .inst-line .spent[hidden]{display:none !important}
+
+/* icons in their original colours */
+.ico{filter:none !important;opacity:1 !important}
+.cicon{display:block}
