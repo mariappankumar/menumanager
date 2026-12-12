@@ -619,3 +619,8 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .progress b[style*="width:0%"]{border-radius:0}
 :root[data-theme=dark] .progress em{background:#8a678a}
 @media (prefers-color-scheme: dark){:root:not([data-theme]) .progress em{background:#8a678a}}
+
+/* copy button: teal scheme */
+.copy-row .btn{background:#dcedf2;color:#1d5f72;border:1px solid #6aa3b4;font-weight:600}
+:root[data-theme=dark] .copy-row .btn{background:#1b3640;color:#a9d6e2;border-color:#4f93a7}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) .copy-row .btn{background:#1b3640;color:#a9d6e2;border-color:#4f93a7}}
