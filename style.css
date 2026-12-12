@@ -887,3 +887,7 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 .topbar.compact{-webkit-clip-path:inset(0 0 var(--nav-h,40px) 0);clip-path:inset(0 0 var(--nav-h,40px) 0)}
 
 .nav-row #weekSel{font-size:.82rem}
+
+/* Title bar: month + week dropdowns only (arrows removed) */
+.nav-row [data-action=prev-week],.nav-row [data-action=next-week]{display:none}
+.nav-row #weekSel{font-size:.9rem}
