@@ -703,3 +703,15 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .cook-card .bar i{background:#bfdde6}
 :root[data-theme=dark] .cook-card{background:#1b3640;border-color:#2c5563}
 .cook-card .g-sub{white-space:normal;font-weight:500;font-size:.85rem}
+
+/* cooking time: lollipop chart */
+.lolli{display:flex;align-items:flex-end;gap:6px;height:96px;margin-top:8px}
+.lo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.68rem;color:#5a6e75;text-align:center}
+.lo-v{font-weight:700;color:#1d5f72;margin-bottom:2px;min-height:12px;white-space:nowrap}
+.lo-dot{width:11px;height:11px;border-radius:50%;background:#4f93a7;flex:0 0 auto}
+.lo-dot.z{background:#d6e6eb;width:9px;height:9px}
+.lo-stick{width:2px;background:#4f93a7;flex:0 0 auto}
+.lo-l{margin-top:4px;white-space:nowrap}
+:root[data-theme=dark] .lo-v{color:#8cc9d8}
+:root[data-theme=dark] .lo-l{color:#9db8c0}
+:root[data-theme=dark] .lo-dot.z{background:#2c5563}

@@ -396,6 +396,12 @@ function cookTime(days) {
   }
   return { total, byMeal };
 }
+const fmtMinShort = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + 'm';
+// lollipop chart: one dot on a stick per item
+const lollipopHTML = items => {
+  const mx = Math.max(...items.map(i => i.m), 1);
+  return `<div class="lolli">${items.map(i => `<div class="lo"><span class="lo-v">${i.m ? fmtMinShort(i.m) : ''}</span><i class="lo-dot ${i.m ? '' : 'z'}"></i><i class="lo-stick" style="height:${i.m ? Math.max(6, Math.round(i.m / mx * 44)) : 0}px"></i><span class="lo-l">${esc(i.l)}</span></div>`).join('')}</div>`;
+};
 function renderStats() {
   const weeks = weeksOf(view.year, view.month);
   let days, label;
@@ -460,8 +466,11 @@ function renderStats() {
       ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(plainLabel).join(', ')}</p>` : ''}
       ${pending > 0 ? `<p class="g-sub">${pending} planned item${pending === 1 ? '' : 's'} not marked Yes/No yet.</p>` : ''}`}
     ${(() => { const c = cookTime(days); if (!c.total) return '';
-      const rows = MEALS.filter(m => c.byMeal[m.key]).map(m => `<div class="bar"><i style="width:${Math.round(c.byMeal[m.key] / c.total * 100)}%"></i><span>${plainLabel(m)}</span><b>${fmtMin(c.byMeal[m.key])}</b></div>`).join('');
-      return `<div class="cook-card"><div class="eo-top"><span>\u23F1\uFE0F Time spent cooking</span><b>${fmtMin(c.total)}</b></div><div class="g-sub">From the minutes entered on each meal</div>${rows}</div>`; })()}
+      let items;
+      if (sScope === 'day') items = MEALS.filter(m => c.byMeal[m.key]).map(m => ({ l: plainLabel(m).split(' ')[0], m: c.byMeal[m.key] }));
+      else if (sScope === 'week') items = days.map(d => ({ l: DAY_NAMES[d.getDay()][0], m: cookTime([d]).total }));
+      else items = weeks.map((w, n) => ({ l: 'W' + (n + 1), m: cookTime(w).total }));
+      return `<div class="cook-card"><div class="eo-top"><span>\u23F1\uFE0F Time spent cooking</span><b>${fmtMin(c.total)}</b></div>${lollipopHTML(items)}</div>`; })()}
     ${(() => { const o = outsideSpend(days); if (!o.count) return '';
       const rows = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(m => `<div class="bar"><i style="width:${o.total ? Math.round(o.byMeal[m.key] / o.total * 100) : 0}%"></i><span>${plainLabel(m)}</span><b>${money(o.byMeal[m.key])}</b></div>`).join('');
       return `<div class="eatout-card"><div class="eo-top"><span>🍽️ Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div>${rows}</div>`; })()}`;
