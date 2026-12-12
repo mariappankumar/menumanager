@@ -469,9 +469,8 @@ function renderStats() {
     `<div class="bar"><i style="width:${Math.round(n / meals[cur.key].dev * 100)}%"></i><span>${esc(k)}</span><b>${n}</b></div>`).join('') : '';
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
   document.getElementById('stats').innerHTML = `
-    <div class="g-head"><h2><span class="ico">📈</span>Plan statistics</h2>
+    <div class="g-head"><div class="g-sub stat-label">${label}</div>
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
-    <div class="g-sub stat-label">${label}</div>
     ${glance}
     <div class="stat-tile${hid('plan')}">
     <h3 class="tile-title">Plan vs reality</h3>

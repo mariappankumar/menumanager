@@ -842,3 +842,9 @@ main{contain:layout paint;transform:translateZ(0)}
 :root[data-theme=dark] .cook-card .eo-top,:root[data-theme=dark] .cook-card .lo-v{color:#d3d8dc}
 :root[data-theme=dark] .cook-card .lo{color:#a9b1b7}
 :root[data-theme=dark] .cook-card .lo-dot,:root[data-theme=dark] .cook-card .lo-stick{background:#8b949b}
+
+/* Plan Stats: period label sits in the heading's place, beside the toggle */
+#stats .g-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#stats .g-head .stat-label{margin:0;flex:1;min-width:0}
+#stats .g-head .seg{flex:0 0 auto}
+#stats .gboxes{margin-top:18px}
