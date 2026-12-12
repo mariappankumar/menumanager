@@ -382,6 +382,7 @@ function refreshDay() {
 /* ---------- deviation statistics ---------- */
 let sScope = 'day';
 let selMeal = null;
+let selTab = 'plan';   // which summary tile is showing in Plan Stats
 const openMeals = new Set();   // meals whose reasons are expanded in Plan Stats
 const plainLabel = m => m.label.replace(/^\S+\s/, '');
 // minutes spent cooking: every meal with a duration, except ones skipped (not hungry / ate outside)
@@ -453,10 +454,16 @@ function renderStats() {
       ${open ? rows : `<div class="meal-top">${esc(sorted[0][0])}${sorted.length > 1 ? ` <i>+${sorted.length - 1} more</i>` : ''}</div>`}
     </div>`;
   };
-  const glance = (() => { const c = cookTime(days), o = outsideSpend(days), bits = [];
-    if (c.total) bits.push(`<button class="glance" data-action="s-jump" data-target=".cook-card">\u23F1\uFE0F <b>${fmtMin(c.total)}</b> cooking</button>`);
-    if (o.count) bits.push(`<button class="glance eat" data-action="s-jump" data-target=".eatout-card">\uD83C\uDF7D\uFE0F <b>${money(o.total)}</b> eating out</button>`);
-    return bits.length ? `<div class="glances">${bits.join('')}</div>` : ''; })();
+  const cT = cookTime(days), oT = outsideSpend(days);
+  const tabs = ['plan'].concat(oT.count ? ['eat'] : [], cT.total ? ['cook'] : []);
+  const tab = tabs.includes(selTab) ? selTab : 'plan';
+  const hid = k => k === tab ? '' : ' tab-hide';
+  const glance = (() => { const bits = [];
+    const box = (k, cls, label, val) => `<button class="gbox ${cls} ${tab === k ? 'on' : ''}" data-action="s-tab" data-tab="${k}" role="tab" aria-selected="${tab === k}"><span>${label}</span><b>${val}</b></button>`;
+    bits.push(box('plan', 'plan', 'On plan', pct === null ? '\u2013' : pct + '%'));
+    if (oT.count) bits.push(box('eat', 'eat', '\uD83C\uDF7D\uFE0F Eating out', money(oT.total).replace(/\.00$/, '')));
+    if (cT.total) bits.push(box('cook', 'cook', '\u23F1\uFE0F Cooking', fmtMin(cT.total)));
+    return `<div class="gboxes n${bits.length}" role="tablist">${bits.join('')}</div>`; })();
   const cur = devMeals.find(m => m.key === selMeal) || devMeals[0];
   const curRows = cur ? Object.entries(meals[cur.key].reasons).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) =>
     `<div class="bar"><i style="width:${Math.round(n / meals[cur.key].dev * 100)}%"></i><span>${esc(k)}</span><b>${n}</b></div>`).join('') : '';
@@ -466,7 +473,8 @@ function renderStats() {
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
     <div class="g-sub stat-label">${label}</div>
     ${glance}
-    <div class="stat-tile">
+    <div class="stat-tile${hid('plan')}">
+    <h3 class="tile-title">Plan vs reality</h3>
     <div class="rv donut-card">
       ${(() => { const C = 2 * Math.PI * 42, f = planned ? done / planned * C : 0, d = planned ? no / planned * C : 0;
         return `<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="${pct === null ? 'No data' : pct + '% on plan'}">
@@ -495,7 +503,7 @@ function renderStats() {
       if (sScope === 'day') items = MEALS.filter(m => c.byMeal[m.key]).map(m => ({ l: plainLabel(m).split(' ')[0], m: c.byMeal[m.key] }));
       else if (sScope === 'week') items = days.map(d => ({ l: DAY_NAMES[d.getDay()][0], m: cookTime([d]).total }));
       else items = weeks.map((w, n) => ({ l: 'W' + (n + 1), m: cookTime(w).total }));
-      return `<div class="cook-card"><div class="eo-top"><span>\u23F1\uFE0F Time spent cooking</span><b>${fmtMin(c.total)}</b></div>${lollipopHTML(items)}</div>`; })()}
+      return `<div class="cook-card${hid('cook')}"><div class="eo-top"><span>\u23F1\uFE0F Time spent cooking</span><b>${fmtMin(c.total)}</b></div>${lollipopHTML(items)}</div>`; })()}
     ${(() => { const o = outsideSpend(days); if (!o.count) return '';
       let items;
       if (sScope === 'day') items = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(m => ({ l: plainLabel(m).split(' ')[0], m: o.byMeal[m.key] }));
@@ -503,7 +511,7 @@ function renderStats() {
       else items = weeks.map((w, n) => ({ l: 'W' + (n + 1), m: outsideSpend(w).total }));
       const mx = Math.max(...items.map(i => i.m), 1);
       const cols = items.map(i => `<div class="ec"><span class="ec-v">${i.m ? '\u20B9' + Math.round(i.m).toLocaleString('en-IN') : ''}</span><i class="ec-bar ${i.m ? '' : 'z'}" style="height:${i.m ? Math.max(8, Math.round(i.m / mx * 70)) : 4}px"></i><span class="ec-l">${i.l}</span></div>`).join('');
-      return `<div class="eatout-card"><div class="eo-top"><span>\uD83C\uDF7D\uFE0F Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div><div class="ecols">${cols}</div></div>`; })()}`;
+      return `<div class="eatout-card${hid('eat')}"><div class="eo-top"><span>\uD83C\uDF7D\uFE0F Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div><div class="ecols">${cols}</div></div>`; })()}`;
 }
 
 /* ---------- shared money helpers ---------- */
@@ -821,8 +829,8 @@ root.addEventListener('click', e => {
     selMeal = btn.dataset.meal; renderStats();
   } else if (a === 'toggle-meal') {
     const k = btn.dataset.meal; openMeals.has(k) ? openMeals.delete(k) : openMeals.add(k); renderStats();
-  } else if (a === 's-jump') {
-    const el = document.querySelector('#stats ' + btn.dataset.target); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (a === 's-tab') {
+    selTab = btn.dataset.tab; renderStats();
   } else if (a === 's-scope') {
     sScope = btn.dataset.scope; renderStats();
   } else if (a === 'b-add') {

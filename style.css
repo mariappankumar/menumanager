@@ -806,3 +806,39 @@ main{contain:layout paint;transform:translateZ(0)}
 :root[data-theme=dark] .ec-l{color:#b99bb4}
 :root[data-theme=dark] .ec-bar{background:#a98aa4}
 :root[data-theme=dark] .ec-bar.z{background:#4a3550}
+
+/* Summary row + tile title */
+.gboxes{display:grid;gap:8px;margin:6px 0 12px}
+.gboxes.n1{grid-template-columns:1fr}.gboxes.n2{grid-template-columns:1fr 1fr}.gboxes.n3{grid-template-columns:1fr 1fr 1fr}
+.gbox{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:12px;padding:9px 10px;cursor:pointer;font-family:system-ui;min-width:0}
+.gbox span{font-size:.7rem;font-weight:600;white-space:nowrap}
+.gbox b{font-size:1.05rem;font-weight:800;white-space:nowrap}
+.gbox.plan{background:#dcedf2;color:#1d5f72;border-left:3px solid #6aa3b4}
+.gbox.cook{background:#e1eef2;color:#1d5f72;border-left:3px solid #4f93a7}
+.gbox.eat{background:#f1e8ef;color:#5d3f59;border-left:3px solid #9d7a98}
+#stats .tile-title{margin:0 0 8px;font-size:1rem;font-weight:700;color:#1d5f72;letter-spacing:0;text-transform:none}
+:root[data-theme=dark] .gbox.plan,:root[data-theme=dark] .gbox.cook{background:#1b3640;color:#8cc9d8}
+:root[data-theme=dark] .gbox.eat{background:#2a2030;color:#d5b6d0}
+:root[data-theme=dark] #stats .tile-title{color:#8cc9d8}
+
+/* Summary boxes act as tabs */
+#stats .tab-hide{display:none !important}
+.gbox{position:relative}
+.gbox:not(.on){opacity:.72}
+.gbox.on{opacity:1;box-shadow:0 0 0 2px currentColor inset}
+.gbox.plan.on{box-shadow:0 0 0 2px #6aa3b4}.gbox.cook.on{box-shadow:0 0 0 2px #4f93a7}.gbox.eat.on{box-shadow:0 0 0 2px #9d7a98}
+
+/* Cooking = slate grey */
+.gbox.cook{background:#e4e6e8;color:#2f363b;border-left-color:#6f7880}
+.gbox.cook.on{box-shadow:0 0 0 2px #6f7880}
+#stats .cook-card{background:#e4e6e8;border:1px solid #d3d6d9;border-left:3px solid #6f7880}
+.cook-card .eo-top{color:#2f363b}
+.cook-card .lo-v{color:#2f363b}
+.cook-card .lo{color:#4b535a}
+.cook-card .lo-dot,.cook-card .lo-stick{background:#6f7880}
+.cook-card .lo-dot.z{background:#c9cdd0}
+:root[data-theme=dark] .gbox.cook{background:#2a2f33;color:#d3d8dc}
+:root[data-theme=dark] #stats .cook-card{background:#2a2f33;border-color:#3d444a;border-left-color:#8b949b}
+:root[data-theme=dark] .cook-card .eo-top,:root[data-theme=dark] .cook-card .lo-v{color:#d3d8dc}
+:root[data-theme=dark] .cook-card .lo{color:#a9b1b7}
+:root[data-theme=dark] .cook-card .lo-dot,:root[data-theme=dark] .cook-card .lo-stick{background:#8b949b}
