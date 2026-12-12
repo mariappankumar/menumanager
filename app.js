@@ -455,17 +455,16 @@ function renderStats() {
         <div class="d-row"><em class="dot bad"></em><span>Deviated</span><b>${no}</b></div>
       </div>
     </div>
+    ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
+      ${devMeals.length ? `<h3>Deviations by meal</h3>${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
+      ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(plainLabel).join(', ')}</p>` : ''}
+      ${pending > 0 ? `<p class="g-sub">${pending} planned item${pending === 1 ? '' : 's'} not marked Yes/No yet.</p>` : ''}`}
     ${(() => { const c = cookTime(days); if (!c.total) return '';
       const rows = MEALS.filter(m => c.byMeal[m.key]).map(m => `<div class="bar"><i style="width:${Math.round(c.byMeal[m.key] / c.total * 100)}%"></i><span>${plainLabel(m)}</span><b>${fmtMin(c.byMeal[m.key])}</b></div>`).join('');
       return `<div class="cook-card"><div class="eo-top"><span>\u23F1\uFE0F Time spent cooking</span><b>${fmtMin(c.total)}</b></div><div class="g-sub">From the minutes entered on each meal</div>${rows}</div>`; })()}
     ${(() => { const o = outsideSpend(days); if (!o.count) return '';
       const rows = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(m => `<div class="bar"><i style="width:${o.total ? Math.round(o.byMeal[m.key] / o.total * 100) : 0}%"></i><span>${plainLabel(m)}</span><b>${money(o.byMeal[m.key])}</b></div>`).join('');
-      return `<div class="eatout-card"><div class="eo-top"><span>🍽️ Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div>${rows}</div>`; })()}
-    ${minPlanned ? `<p class="g-sub">Time: ${fmtMin(minDone)} done of ${fmtMin(minPlanned)} planned</p>` : ''}
-    ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
-      ${devMeals.length ? `<h3>Deviations by meal</h3>${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
-      ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(plainLabel).join(', ')}</p>` : ''}
-      ${pending > 0 ? `<p class="g-sub">${pending} planned item${pending === 1 ? '' : 's'} not marked Yes/No yet.</p>` : ''}`}`;
+      return `<div class="eatout-card"><div class="eo-top"><span>🍽️ Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div>${rows}</div>`; })()}`;
 }
 
 /* ---------- shared money helpers ---------- */
