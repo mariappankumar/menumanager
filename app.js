@@ -213,7 +213,7 @@ function render() {
   document.getElementById('weekSel').innerHTML = weeks.map((w, i) => {
     const a = w[0], b = w[w.length - 1];
     const range = a.getDate() === b.getDate() ? `${a.getDate()}` : `${a.getDate()}\u2013${b.getDate()}`;
-    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>${range}</option>`;
+    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>Week ${i + 1} (${range})</option>`;
   }).join('') + '<option value="today">\u21A9 Go to today</option>';
   renderChips();
 

@@ -885,3 +885,5 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 /* Clip the bar only while it is folded, so the ⋯ menu is never cut off */
 .topbar{-webkit-clip-path:none;clip-path:none}
 .topbar.compact{-webkit-clip-path:inset(0 0 var(--nav-h,40px) 0);clip-path:inset(0 0 var(--nav-h,40px) 0)}
+
+.nav-row #weekSel{font-size:.82rem}
