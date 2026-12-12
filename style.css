@@ -689,3 +689,5 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .cicon{display:block}
 
 #stats .g-sub{font-size:.95rem;font-weight:700;color:#1d5f72;white-space:nowrap}
+/* Plan Stats: custom icons sit on the same line as the meal name */
+.meal-head .cicon,#stats .cicon{display:inline-block;vertical-align:-.2em}
