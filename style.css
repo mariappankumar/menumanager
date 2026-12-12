@@ -611,3 +611,11 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .progress b{background:#4f93a7}
 :root[data-theme=dark] .progress i{background:#27434d}
 @media (prefers-color-scheme: dark){:root:not([data-theme]) .progress i{background:#27434d}}
+
+/* progress bar: teal for done, muted mauve for not done */
+.progress i{display:flex}
+.progress b{flex:0 0 auto;border-radius:3px 0 0 3px}
+.progress em{display:block;flex:0 0 auto;height:100%;background:#9d7a98;transition:width .25s}
+.progress b[style*="width:0%"]{border-radius:0}
+:root[data-theme=dark] .progress em{background:#8a678a}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) .progress em{background:#8a678a}}
