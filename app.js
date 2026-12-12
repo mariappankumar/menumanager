@@ -381,6 +381,7 @@ function refreshDay() {
 
 /* ---------- deviation statistics ---------- */
 let sScope = 'day';
+const openMeals = new Set();   // meals whose reasons are expanded in Plan Stats
 const plainLabel = m => m.label.replace(/^\S+\s/, '');
 // minutes spent cooking: every meal with a duration, except ones skipped (not hungry / ate outside)
 function cookTime(days) {
@@ -433,20 +434,33 @@ function renderStats() {
   const pending = planned - done - no;
   const pct = planned - pending ? Math.round(done / (planned - pending) * 100) : null;
   const devMeals = MEALS.filter(m => meals[m.key].dev > 0);
+  if (sScope !== 'day') devMeals.sort((a, b) => meals[b.key].dev - meals[a.key].dev);   // biggest first
+  const topReasons = (() => { const t = {}; devMeals.forEach(m => Object.entries(meals[m.key].reasons).forEach(([k, n]) => { t[k] = (t[k] || 0) + n; }));
+    return Object.entries(t).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).filter(([, n]) => n > 1).slice(0, 3); })();
   const cleanMeals = MEALS.filter(m => meals[m.key].planned > 0 && meals[m.key].dev === 0);
   const mealBlock = m => {
     const st = meals[m.key];
-    const rows = Object.entries(st.reasons).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) =>
+    const sorted = Object.entries(st.reasons).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const rows = sorted.map(([k, n]) =>
       `<div class="bar"><i style="width:${Math.round(n / st.dev * 100)}%"></i><span>${esc(k)}</span><b>${n}</b></div>`).join('');
-    return `<div class="meal-stat">
-      <div class="meal-head"><span>${iconHTML(m.label.split(" ")[0])} ${plainLabel(m)}</span><small class="dev">${st.dev} of ${st.planned} deviated</small></div>${rows}
+    const title = `<span>${iconHTML(m.label.split(" ")[0])} ${plainLabel(m)}</span>`;
+    if (sScope === 'day') return `<div class="meal-stat"><div class="meal-head">${title}<small class="dev">${st.dev} of ${st.planned} deviated</small></div>${rows}</div>`;
+    const open = openMeals.has(m.key);
+    return `<div class="meal-stat collapsible">
+      <button class="meal-head" data-action="toggle-meal" data-meal="${m.key}" aria-expanded="${open}">${title}<small class="dev">${st.dev} of ${st.planned} deviated</small><em class="chev">${open ? '\u25BE' : '\u25B8'}</em></button>
+      ${open ? rows : `<div class="meal-top">${esc(sorted[0][0])}${sorted.length > 1 ? ` <i>+${sorted.length - 1} more</i>` : ''}</div>`}
     </div>`;
   };
+  const glance = (() => { const c = cookTime(days), o = outsideSpend(days), bits = [];
+    if (c.total) bits.push(`<button class="glance" data-action="s-jump" data-target=".cook-card">\u23F1\uFE0F <b>${fmtMin(c.total)}</b> cooking</button>`);
+    if (o.count) bits.push(`<button class="glance eat" data-action="s-jump" data-target=".eatout-card">\uD83C\uDF7D\uFE0F <b>${money(o.total)}</b> eating out</button>`);
+    return bits.length ? `<div class="glances">${bits.join('')}</div>` : ''; })();
   const scopeBtn = (k, t) => `<button data-action="s-scope" data-scope="${k}" class="${sScope === k ? 'active' : ''}">${t}</button>`;
   document.getElementById('stats').innerHTML = `
     <div class="g-head"><h2><span class="ico">📈</span>Plan statistics</h2>
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
     <div class="g-sub stat-label">${label}</div>
+    ${glance}
     <div class="stat-tile">
     <div class="rv donut-card">
       ${(() => { const C = 2 * Math.PI * 42, f = planned ? done / planned * C : 0, d = planned ? no / planned * C : 0;
@@ -463,7 +477,7 @@ function renderStats() {
       </div>
     </div>
     ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
-      ${devMeals.length ? `<h3>Deviations by meal</h3>${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
+      ${devMeals.length ? `<h3>Deviations by meal</h3>${sScope !== 'day' && topReasons.length > 0 ? `<div class="top-reasons"><span>Most common</span>${topReasons.map(([k, n]) => `<em>${esc(k.replace('Ate outside \u2013 ', 'Ate out: '))} <b>${n}</b></em>`).join('')}</div>` : ''}${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
       ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(m => plainLabel(m).replace(/ /g, '\u00a0')).join(', ')}</p>` : ''}
       ${pending > 0 ? `<p class="g-sub">${pending} planned item${pending === 1 ? '' : 's'} not marked Yes/No yet.</p>` : ''}`}
     </div>
@@ -789,6 +803,10 @@ root.addEventListener('click', e => {
     const [gone] = rec.soak.splice(i, 1);
     save(); render();
     toast(`Removed ${gone.name.trim() || 'soak item'}`, () => { rec.soak.splice(i, 0, gone); save(); render(); });
+  } else if (a === 'toggle-meal') {
+    const k = btn.dataset.meal; openMeals.has(k) ? openMeals.delete(k) : openMeals.add(k); renderStats();
+  } else if (a === 's-jump') {
+    const el = document.querySelector('#stats ' + btn.dataset.target); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (a === 's-scope') {
     sScope = btn.dataset.scope; renderStats();
   } else if (a === 'b-add') {

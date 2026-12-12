@@ -746,3 +746,23 @@ main{padding-top:calc(var(--bar-h,128px) + 12px)}
 main{contain:layout paint;transform:translateZ(0)}
 /* sticky offsets are measured from the scroller's padding edge, so subtract main's top padding */
 .g-top{top:calc(var(--bar-vis) - var(--bar-h,128px) - 24px)}
+
+/* Plan Stats: quick glance chips, collapsible meals, most-common reasons */
+.glances{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.glance{border:1px solid #bfdde6;background:#fff;color:#1d5f72;border-radius:16px;padding:6px 12px;font:600 .85rem system-ui;cursor:pointer}
+.glance.eat{border-color:#d9c3d4;color:#5d3f59}
+.glance b{font-weight:800}
+#stats .meal-stat.collapsible{margin-bottom:6px}
+#stats button.meal-head{width:100%;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cfe1e7;border-radius:10px;padding:9px 10px;margin:0;font:600 .95rem system-ui;color:#3c4f56;text-align:left;cursor:pointer}
+#stats button.meal-head>span{flex:1}
+#stats button.meal-head .chev{font-style:normal;color:#6aa3b4;width:12px;text-align:center}
+#stats .meal-top{padding:3px 4px 0 10px;font-size:.8rem;color:#5a6e75}
+#stats .meal-top i{font-style:normal;color:#8a9aa0}
+#stats .collapsible .bar{margin-top:4px}
+.top-reasons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px;font-size:.8rem}
+.top-reasons span{color:#5a6e75;font-weight:600;margin-right:2px}
+.top-reasons em{font-style:normal;background:#e4d4e1;color:#5d3f59;border-radius:12px;padding:3px 9px;font-weight:600}
+.top-reasons em b{font-weight:800}
+:root[data-theme=dark] .glance{background:#1b3640;border-color:#2c5563;color:#8cc9d8}
+:root[data-theme=dark] #stats button.meal-head{background:#16303a;border-color:#2c5563;color:#cfe1e7}
+:root[data-theme=dark] .top-reasons em{background:#33283a;color:#d5b6d0}
