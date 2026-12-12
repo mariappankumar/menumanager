@@ -848,3 +848,21 @@ main{contain:layout paint;transform:translateZ(0)}
 #stats .g-head .stat-label{margin:0;flex:1;min-width:0}
 #stats .g-head .seg{flex:0 0 auto}
 #stats .gboxes{margin-top:18px}
+
+/* Groceries: title + count in the heading's place, amount pinned on top */
+#groceries .g-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#groceries .g-title{flex:1;min-width:0}
+#groceries .g-title b{display:block;font-size:.95rem;font-weight:700;color:#1d5f72;white-space:nowrap}
+#groceries .g-title span{display:block;font-size:.78rem;color:#5a6e75;margin-top:1px}
+#groceries .spend-tile.in-top{display:flex;margin:10px 0 8px;padding:8px 12px;border-radius:10px;background:#f1e8ef;border-left:3px solid #9d7a98;box-shadow:none}
+#groceries .spend-tile.in-top div{display:flex;justify-content:space-between;align-items:baseline;width:100%;color:#5d3f59}
+#groceries .spend-tile.in-top span{font-size:.85rem;font-weight:600}
+#groceries .spend-tile.in-top b{font-size:1.1rem;font-weight:800}
+:root[data-theme=dark] #groceries .g-title b{color:#8cc9d8}
+:root[data-theme=dark] #groceries .g-title span{color:#9db8c0}
+:root[data-theme=dark] #groceries .spend-tile.in-top{background:#2a2030}
+:root[data-theme=dark] #groceries .spend-tile.in-top div{color:#d5b6d0}
+/* Plan Stats alignment */
+#stats .g-head{padding:0}
+#stats .g-head .stat-label{padding-left:2px}
+#stats .tile-title{margin:0 0 10px;padding-left:0}

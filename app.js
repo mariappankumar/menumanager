@@ -602,7 +602,10 @@ function groceryList() {
 function renderGroceries() {
   const list = groceryList();
   const bought = list.filter(g => g.bought).length;
-  const label = gScope === 'week' ? `Week ${view.week + 1}` : MONTH_NAMES[view.month];
+  const wkDays = weeksOf(view.year, view.month)[view.week] || [];
+  const label = gScope === 'week' && wkDays.length
+    ? `Week ${view.week + 1} (${wkDays[0].getDate()}\u2013${wkDays[wkDays.length - 1].getDate()} ${MONTH_NAMES[view.month].slice(0, 3)})`
+    : `${MONTH_NAMES[view.month]} ${view.year}`;
   // week = this week's list + this week's daily buys
   // month = month list + every week's list in the month + all daily buys of the month
   const weekListsTotal = weeksOf(view.year, view.month).reduce((t, days) => t + sumPrice(groceries.week[mondayKey(days)] || []), 0);
@@ -612,13 +615,15 @@ function renderGroceries() {
   document.getElementById('groceries').innerHTML = `
     <div class="g-top">
     <div class="g-head">
-      <h2><span class="ico">🛒</span>Groceries</h2>
+      <div class="g-title"><b>${label}</b><span>${bought} of ${list.length} bought</span></div>
       <div class="seg">
         <button data-action="g-scope" data-scope="week" class="${gScope === 'week' ? 'active' : ''}">Week</button>
         <button data-action="g-scope" data-scope="month" class="${gScope === 'month' ? 'active' : ''}">Month</button>
       </div>
     </div>
-    <div class="g-sub">${label} · ${bought} of ${list.length} ticked off</div>
+    <div class="spend-tile one in-top">
+      <div><span>Spent this ${gScope}</span><b>${money(total)}</b></div>
+    </div>
 
     <div class="g-add">${addFields('g', 'Item, e.g. Tomatoes')}
       <button class="btn" data-action="g-add">Add</button>
@@ -630,10 +635,7 @@ function renderGroceries() {
         ${rowHTML(g)}
         <button class="del" data-action="g-del" data-i="${i}" aria-label="Remove ${esc(g.name)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/></svg></button>
       </li>`).join('') || '<li class="empty">Nothing on the list yet.</li>'}
-    </ul>
-    <div class="spend-tile one">
-      <div><span>Spent this ${gScope}</span><b>${money(total)}</b></div>
-    </div>`;
+    </ul>`;
 }
 function addGrocery() {
   const name = document.getElementById('gName');
