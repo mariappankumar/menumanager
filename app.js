@@ -19,6 +19,19 @@ const INSTEAD_OPTIONS = [
   'Family or Friends meet',
   'Had other work outside',
 ];
+// "What was done instead?" choices, specific to each kind of meal.
+// `ask` lists the choices that open a follow-up box (choice -> its question).
+const INSTEAD_BY_SLOT = {
+  fruit: {
+    options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available'],
+    ask: { 'Had different fruit': 'Which fruit did you have?', 'Had different snack': 'Which snack did you have?' },
+  },
+  snack: {
+    options: ['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Snack not available', 'Had work', 'Family or Friends meet', 'Ate outside'],
+    ask: { 'Had different snack': 'Which snack did you have?', 'Ate outside': 'What did you have?' },
+  },
+};
+const insteadCfg = slot => INSTEAD_BY_SLOT[slot] || { options: INSTEAD_OPTIONS, ask: { [DISH_OPTION]: 'What dish did you make?' } };
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -243,7 +256,9 @@ function wwHTML(date, rec, field, label) {
 }
 function itemHTML(date, slot, it, label, ph) {
   const planned = hasPlan(it);
-  const isOther = !!it.instead && !INSTEAD_OPTIONS.includes(it.instead);
+  const cfg = insteadCfg(slot);
+  const isOther = !!it.instead && !cfg.options.includes(it.instead);
+  const askQ = cfg.ask[it.instead];
   const dur = slot === 'dryfruits' ? '' : `<label class="dur ${mins(it) > 60 ? 'long' : ''}"><input class="num" data-field="dur" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" data-raw="${esc(it.dur)}" value="${esc(fmtDur(it.dur))}" aria-label="Duration in minutes"><span>min</span></label>`;
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
     ${mhead(label, dur)}
@@ -255,10 +270,10 @@ function itemHTML(date, slot, it, label, ph) {
       <label>What was done instead?</label>
       <select class="inst inst-sel" aria-label="What was done instead">
         <option value="">Select…</option>
-        ${[...INSTEAD_OPTIONS].sort((a, b) => a.localeCompare(b)).map(o => `<option ${it.instead === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+        ${[...cfg.options].sort((a, b) => a.localeCompare(b)).map(o => `<option ${it.instead === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
         <option value="__other" ${isOther ? 'selected' : ''}>Other…</option>
       </select>
-      <input class="inst inst-dish" data-field="detail" placeholder="What dish did you make?" value="${esc(it.detail)}" ${it.instead === DISH_OPTION ? '' : 'hidden'} style="margin-top:6px">
+      <input class="inst inst-dish" data-field="detail" placeholder="${esc(askQ || 'What did you have?')}" value="${esc(it.detail)}" ${askQ ? '' : 'hidden'} style="margin-top:6px">
       <input class="inst inst-other" data-field="instead" placeholder="Describe what happened instead" value="${isOther ? esc(it.instead) : ''}" ${isOther ? '' : 'hidden'} style="margin-top:6px">
     </div>`}
   </div>`;
@@ -308,7 +323,7 @@ function renderStats() {
       if (it.done === 'yes') { done++; minDone += mins(it); }
       if (it.done !== 'no') continue;
       no++; meals[m.key].dev++;
-      const r = !it.instead ? 'No reason selected' : INSTEAD_OPTIONS.includes(it.instead) ? it.instead : 'Other';
+      const r = !it.instead ? 'No reason selected' : insteadCfg(m.key).options.includes(it.instead) ? it.instead : 'Other';
       meals[m.key].reasons[r] = (meals[m.key].reasons[r] || 0) + 1;
     }
   }
@@ -566,10 +581,12 @@ root.addEventListener('change', e => {
     const other = itemEl.querySelector('.inst-other'), dish = itemEl.querySelector('.inst-dish');
     const v = e.target.value;
     other.hidden = v !== '__other';
-    dish.hidden = v !== DISH_OPTION;
+    const q = insteadCfg(itemEl.dataset.slot).ask[v];
+    dish.hidden = !q;
+    if (q) dish.placeholder = q;
     it.instead = v === '__other' ? other.value : v;
     if (v === '__other') other.focus();
-    if (v === DISH_OPTION) dish.focus();
+    if (q) dish.focus();
     save(); renderStats();
   } else if (e.target.type === 'radio') {
     const itemEl = e.target.closest('.item');
