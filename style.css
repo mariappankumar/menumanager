@@ -694,3 +694,12 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 /* Plan Stats: softer meal headings */
 #stats .meal-head{font-weight:600;font-size:.95rem;color:#3c4f56;align-items:center}
 #stats .meal-head small{font-weight:500;font-size:.8rem}
+
+/* Plan Stats: time spent cooking tile */
+.cook-card{margin:12px 0 8px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #bfdde6}
+.cook-card .eo-top{display:flex;justify-content:space-between;font-weight:700;color:#1d5f72}
+.cook-card .eo-top b{font-size:1.15rem}
+.cook-card .g-sub{margin:2px 0 8px}
+.cook-card .bar i{background:#bfdde6}
+:root[data-theme=dark] .cook-card{background:#1b3640;border-color:#2c5563}
+.cook-card .g-sub{white-space:normal;font-weight:500;font-size:.85rem}

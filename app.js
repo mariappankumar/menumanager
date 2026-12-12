@@ -382,6 +382,20 @@ function refreshDay() {
 /* ---------- deviation statistics ---------- */
 let sScope = 'day';
 const plainLabel = m => m.label.replace(/^\S+\s/, '');
+// minutes spent cooking: every meal with a duration, except ones skipped (not hungry / ate outside)
+function cookTime(days) {
+  const byMeal = {}; let total = 0;
+  for (const d of days) {
+    const rec = data[key(d)]; if (!rec) continue;
+    for (const m of MEALS) {
+      const it = rec.meals[m.key]; if (!it || !hasPlan(it)) continue;
+      const n = mins(it); if (!n) continue;
+      if (it.done === 'no' && (it.instead === 'Not hungry' || isOutside(it.instead))) continue;
+      byMeal[m.key] = (byMeal[m.key] || 0) + n; total += n;
+    }
+  }
+  return { total, byMeal };
+}
 function renderStats() {
   const weeks = weeksOf(view.year, view.month);
   let days, label;
@@ -441,6 +455,9 @@ function renderStats() {
         <div class="d-row"><em class="dot bad"></em><span>Deviated</span><b>${no}</b></div>
       </div>
     </div>
+    ${(() => { const c = cookTime(days); if (!c.total) return '';
+      const rows = MEALS.filter(m => c.byMeal[m.key]).map(m => `<div class="bar"><i style="width:${Math.round(c.byMeal[m.key] / c.total * 100)}%"></i><span>${plainLabel(m)}</span><b>${fmtMin(c.byMeal[m.key])}</b></div>`).join('');
+      return `<div class="cook-card"><div class="eo-top"><span>\u23F1\uFE0F Time spent cooking</span><b>${fmtMin(c.total)}</b></div><div class="g-sub">From the minutes entered on each meal</div>${rows}</div>`; })()}
     ${(() => { const o = outsideSpend(days); if (!o.count) return '';
       const rows = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(m => `<div class="bar"><i style="width:${o.total ? Math.round(o.byMeal[m.key] / o.total * 100) : 0}%"></i><span>${plainLabel(m)}</span><b>${money(o.byMeal[m.key])}</b></div>`).join('');
       return `<div class="eatout-card"><div class="eo-top"><span>🍽️ Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div>${rows}</div>`; })()}
