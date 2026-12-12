@@ -34,6 +34,10 @@ const INSTEAD_BY_SLOT = {
   lunch: mealCfg('lunch'),
   dinner: mealCfg('dinner'),
   snack: mkCfg(['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Had work'], [...OUT_COMMON, OUT('snack not available')], { 'Had different snack': 'Which snack did you have?' }),
+  dryfruits: {
+    options: ['Dry fruit not available', 'Forgot to eat', 'Missed to soak', 'Had different ones'],
+    ask: { 'Had different ones': 'Which dry fruits did you have?' },
+  },
   fruit: {
     options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available'],
     ask: { 'Had different fruit': 'Which fruit did you have?', 'Had different snack': 'Which snack did you have?' },
@@ -318,7 +322,7 @@ function itemHTML(date, slot, it, label, ph) {
       <textarea class="txt grow" rows="1" ${slot === 'dryfruits' ? `id="plan-${date}-dryfruits"` : ''} data-field="plan" autocomplete="off" placeholder="${esc(ph)}" aria-label="Plan">${esc(it.plan)}</textarea>
       ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
     </div>
-    ${slot === 'dryfruits' ? '' : `<div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
+    ${`<div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
       <label>What was done instead?</label>
       <select class="inst inst-sel" aria-label="What was done instead">
         <option value="">Select…</option>
