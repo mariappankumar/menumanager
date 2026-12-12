@@ -554,8 +554,9 @@ function renderBought() {
         ${rowHTML(g)}
         <button class="del" data-action="b-del" data-i="${i}" aria-label="Remove ${esc(g.name)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/></svg></button>
       </li>`).join('') || '<li class="empty">Nothing recorded for this day.</li>'}
-    </ul>
-    <div class="summary spend one">
+    </ul>`;
+  document.getElementById('boughtTotal').innerHTML = `
+    <div class="summary spend one out-total">
       <div class="stat"><b>${money(sumPrice(list))}</b><span>Total spent on this day</span></div>
     </div>`;
 }
@@ -894,6 +895,7 @@ if ('serviceWorker' in navigator) {
   main.addEventListener('scroll', () => {
     const room = main.scrollHeight - main.clientHeight, y = main.scrollTop;
     if (y < 0 || y > room) return;                 // rubber-band bounce at the ends: ignore
+    main.classList.toggle('scrolled', y > 12);     // pinned list headers need their full height once scrolled
     const d = y - last; last = y;
     run = (d > 0) === (run > 0) ? run + d : d;
     const toEnd = room - y, folded = bar.classList.contains('compact');

@@ -867,3 +867,14 @@ main{contain:layout paint;transform:translateZ(0)}
 #stats .g-head .stat-label{padding-left:2px}
 #stats .tile-title{margin:0 0 10px;padding-left:0}
 #stats .stat-tile h3.tile-title{margin:0 0 10px}
+
+/* Groceries / Today's Buy: space under the title bar, rounded top corners */
+#groceries,#bought{margin-top:14px}
+#groceries .g-top,#bought .g-top{clip-path:inset(12px 0 0 0 round 10px 10px 0 0);-webkit-clip-path:inset(12px 0 0 0 round 10px 10px 0 0)}
+main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-webkit-clip-path:none}
+/* Today's Buy: total is its own small box below the tile */
+#boughtTotal .out-total{margin:10px 0 0;padding:0}
+#boughtTotal .out-total .stat{padding:6px 10px;border:1px solid #cfe1e7}
+#boughtTotal .out-total .stat b{font-size:1.1rem;line-height:1.2}
+#boughtTotal .out-total .stat span{font-size:.7rem;margin-top:0}
+:root[data-theme=dark] #boughtTotal .out-total .stat{border-color:#2c5563}
