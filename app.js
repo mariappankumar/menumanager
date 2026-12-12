@@ -203,12 +203,18 @@ function render() {
   const wk = weeks[view.week];
   if (!wk.some(d => key(d) === view.day)) view.day = key(wk[0]);
 
+  // month picker: a year either side of the month being viewed
+  let mo = '';
+  for (let y = view.year - 1; y <= view.year + 1; y++) for (let m = 0; m < 12; m++) {
+    const yr = y === now.getFullYear() ? '' : ` ${String(y).slice(2)}`;
+    mo += `<option value="${y}-${m}" ${y === view.year && m === view.month ? 'selected' : ''}>${MONTH_NAMES[m].slice(0, 3)}${yr}</option>`;
+  }
+  document.getElementById('monthSel').innerHTML = mo;
   document.getElementById('weekSel').innerHTML = weeks.map((w, i) => {
     const a = w[0], b = w[w.length - 1];
-    const range = a.getDate() === b.getDate() ? `${a.getDate()}` : `${a.getDate()}–${b.getDate()}`;
-    const yr = view.year === now.getFullYear() ? '' : ` ${view.year}`;
-    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>${MONTH_NAMES[view.month]}${yr} ${range}</option>`;
-  }).join('') + '<option value="today">↩ Go to today</option>';
+    const range = a.getDate() === b.getDate() ? `${a.getDate()}` : `${a.getDate()}\u2013${b.getDate()}`;
+    return `<option value="${i}" ${i === view.week ? 'selected' : ''}>${range}</option>`;
+  }).join('') + '<option value="today">\u21A9 Go to today</option>';
   renderChips();
 
   const cur = wk.find(d => key(d) === view.day);
@@ -759,6 +765,12 @@ root.addEventListener('change', e => {
     const ins2 = itemEl.querySelector('.instead'); if (ins2) ins2.hidden = it.done !== 'no';
     save();
     refreshDay();
+  } else if (e.target.id === 'monthSel') {
+    const [y, m] = e.target.value.split('-').map(Number);
+    view.year = y; view.month = m;
+    if (y === now.getFullYear() && m === now.getMonth()) pickCurrentWeek();
+    else { view.week = 0; view.day = key(weeksOf(y, m)[0][0]); }
+    render();
   } else if (e.target.id === 'weekSel') {
     if (e.target.value === 'today') { view.year = now.getFullYear(); view.month = now.getMonth(); pickCurrentWeek(); render(); return; }
     view.week = +e.target.value;

@@ -878,3 +878,10 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 #boughtTotal .out-total .stat b{font-size:1.1rem;line-height:1.2}
 #boughtTotal .out-total .stat span{font-size:.7rem;margin-top:0}
 :root[data-theme=dark] #boughtTotal .out-total .stat{border-color:#2c5563}
+
+/* Month + week pickers in the title bar */
+.nav-row #monthSel{flex:.8 1 0}
+.nav-row #weekSel{flex:1 1 0}
+/* Clip the bar only while it is folded, so the ⋯ menu is never cut off */
+.topbar{-webkit-clip-path:none;clip-path:none}
+.topbar.compact{-webkit-clip-path:inset(0 0 var(--nav-h,40px) 0);clip-path:inset(0 0 var(--nav-h,40px) 0)}
