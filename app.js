@@ -27,10 +27,12 @@ const OUT_COMMON = [OUT('had work outside'), OUT('busy to make food at home'), O
 const askAll = (list, q, extra = {}) => ({ ...extra, ...Object.fromEntries(list.filter(o => o.startsWith('Ate outside')).map(o => [o, q])) });
 const isOutside = v => typeof v === 'string' && v.startsWith('Ate outside');
 const mkCfg = (plain, outs, ask) => { const options = [...plain, ...outs]; return { options, ask: askAll(options, 'What did you have?', ask) }; };
+// breakfast, lunch and dinner share one list, worded for the meal
+const mealCfg = m => mkCfg([`Had a different ${m}`, 'Not hungry'], [...OUT_COMMON, OUT(`lazy to make ${m}`)], { [`Had a different ${m}`]: 'What did you have?' });
 const INSTEAD_BY_SLOT = {
-  breakfast: mkCfg(['Had a different breakfast', 'Had only tea / coffee', 'Not hungry'], [...OUT_COMMON, OUT('lazy to make breakfast')], { 'Had a different breakfast': 'What did you have?' }),
-  lunch: mkCfg([DISH_OPTION, 'Not hungry'], [...OUT_COMMON, OUT('lazy to cook')], { [DISH_OPTION]: 'What dish did you make?' }),
-  dinner: mkCfg([DISH_OPTION, 'Not hungry'], [...OUT_COMMON, OUT('lazy to make dinner')], { [DISH_OPTION]: 'What dish did you make?' }),
+  breakfast: mealCfg('breakfast'),
+  lunch: mealCfg('lunch'),
+  dinner: mealCfg('dinner'),
   snack: mkCfg(['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Had work'], [...OUT_COMMON, OUT('snack not available')], { 'Had different snack': 'Which snack did you have?' }),
   fruit: {
     options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available'],
@@ -54,13 +56,20 @@ const OLD_TO_NEW = {
   'Ingredients not available': OUT('ingredients not available'),
   'Lazy to make dinner': OUT('lazy to make dinner'),
   'Lazy to make breakfast': OUT('lazy to make breakfast'),
-  'Lazy to cook': OUT('lazy to cook'),
+  'Lazy to cook': OUT('lazy to make lunch'),
+  'Ate outside \u2013 lazy to cook': OUT('lazy to make lunch'),
   'Snack not available': OUT('snack not available'),
 };
 let data = load();
-// the old option "Had dinner outside" was renamed
-for (const rec of Object.values(data)) for (const it of Object.values(rec.meals || {}))
-  if (it.instead === 'Had dinner outside') it.instead = 'Had other work outside';
+// breakfast / lunch / dinner now share one wording
+for (const rec of Object.values(data)) {
+  const ms = rec.meals || {};
+  for (const k of ['lunch', 'dinner']) if (ms[k] && ms[k].instead === 'Made a different dish') ms[k].instead = `Had a different ${k}`;
+  if (ms.breakfast && ms.breakfast.instead === 'Had only tea / coffee') {
+    ms.breakfast.instead = 'Had a different breakfast';
+    if (!ms.breakfast.detail) ms.breakfast.detail = 'Tea / coffee';
+  }
+}
            // { 'YYYY-MM-DD': { meals:{key:item}, chores:[item] } }
 function load() {
   try {
