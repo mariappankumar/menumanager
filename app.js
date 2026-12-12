@@ -212,7 +212,7 @@ function dayHTML(d) {
     ${MEALS.map(m => itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)).join('')}
     <div class="section-title">🌙 After dinner</div>
     ${wwHTML(date, rec, 'warmWaterNight', '💧 Warm water')}
-    ${yesNo(date, 'soakAny', rec.soakAny, '🫘 Anything to soak?')}
+    ${yesNo(date, 'soakAny', rec.soakAny, '🫘 Anything to soak for tomorrow?')}
     <div class="item meal m-soak" ${rec.soakAny === 'yes' ? '' : 'hidden'}>
       ${mhead('🫘 What to soak')}
       ${(rec.soak || []).map(k => `<div class="soakrow" data-date="${date}" data-id="${k.id}">
