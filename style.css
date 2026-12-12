@@ -687,3 +687,11 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 /* icons in their original colours */
 .ico{filter:none !important;opacity:1 !important}
 .cicon{display:block}
+
+/* Plan Stats: Day / Week / Month toggle more prominent */
+#stats .g-head .seg{border:1.5px solid #4f93a7;border-radius:10px;height:40px;box-shadow:0 1px 3px rgba(31,95,114,.18)}
+#stats .g-head .seg button{height:37px;padding:0 16px;font-size:1rem;font-weight:700;color:#2f7184;background:#fff}
+#stats .g-head .seg button.active{background:#4f93a7;color:#fff}
+#stats .g-sub{font-size:.95rem;font-weight:700;color:#1d5f72;white-space:nowrap}
+#stats .g-head .seg button{padding:0 11px;font-size:.95rem}
+#stats .g-head h2{flex:1 1 auto;white-space:nowrap}

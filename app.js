@@ -384,7 +384,7 @@ function renderStats() {
     days = [d]; label = `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}`;
   } else if (sScope === 'week') {
     days = weeks[view.week];
-    label = `Week ${view.week + 1} · ${days[0].getDate()}–${days[days.length - 1].getDate()} ${MONTH_NAMES[view.month].slice(0, 3)}`;
+    label = `Week ${view.week + 1} (${days[0].getDate()}–${days[days.length - 1].getDate()} ${MONTH_NAMES[view.month].slice(0, 3)})`;
   } else {
     days = weeks.flat(); label = `${MONTH_NAMES[view.month]} ${view.year}`;
   }
