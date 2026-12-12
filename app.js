@@ -378,10 +378,12 @@ function renderBought() {
   const list = boughtList(false);
   const d = new Date(view.day + 'T00:00');
   document.getElementById('bought').innerHTML = `
+    <div class="g-top">
     <div class="g-head"><h2><span class="ico">💰</span>Bought on ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}</h2></div>
     <div class="g-sub">${list.length} item${list.length === 1 ? '' : 's'} today${list.length ? ' · tap a quantity or price to edit' : ''}</div>
     <div class="g-add">${addFields('b', 'What did you buy?')}
       <button class="btn" data-action="b-add">Add</button>
+    </div>
     </div>
     <ul class="g-list">
       ${list.map((g, i) => `<li data-i="${i}">
