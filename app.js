@@ -21,22 +21,28 @@ const INSTEAD_OPTIONS = [
 ];
 // "What was done instead?" choices, specific to each kind of meal.
 // `ask` lists the choices that open a follow-up box (choice -> its question).
+const OUT_ASK = { 'Ate outside – busy with work': 'What did you have?', 'Ate outside – not in the mood': 'What did you have?' };
+const isOutside = v => typeof v === 'string' && v.startsWith('Ate outside');
 const INSTEAD_BY_SLOT = {
   breakfast: {
-    options: ['Had a different breakfast', 'Ate outside', 'Had only tea / coffee', 'Not hungry', 'Ingredients not available', 'Lazy to make breakfast', 'Had work early', 'Family or Friends meet'],
-    ask: { 'Had a different breakfast': 'What did you have?', 'Ate outside': 'What did you have?' },
+    options: ['Had a different breakfast', 'Ate outside – busy with work', 'Ate outside – not in the mood', 'Had only tea / coffee', 'Not hungry', 'Ingredients not available', 'Lazy to make breakfast', 'Family or Friends meet'],
+    ask: { 'Had a different breakfast': 'What did you have?', ...OUT_ASK },
   },
   lunch: {
-    options: ['Made a different dish', 'Ate outside', 'Ingredients not available', 'Lazy to cook', 'Not hungry', 'Family or Friends meet', 'Had other work outside'],
-    ask: { 'Made a different dish': 'What dish did you make?', 'Ate outside': 'What did you have?' },
+    options: ['Made a different dish', 'Ate outside – busy with work', 'Ate outside – not in the mood', 'Ingredients not available', 'Lazy to cook', 'Not hungry', 'Family or Friends meet'],
+    ask: { 'Made a different dish': 'What dish did you make?', ...OUT_ASK },
+  },
+  dinner: {
+    options: ['Made a different dish', 'Ate outside – busy with work', 'Ate outside – not in the mood', 'Ingredients not available', 'Lazy to make dinner', 'Family or Friends meet'],
+    ask: { 'Made a different dish': 'What dish did you make?', ...OUT_ASK },
   },
   fruit: {
     options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available'],
     ask: { 'Had different fruit': 'Which fruit did you have?', 'Had different snack': 'Which snack did you have?' },
   },
   snack: {
-    options: ['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Snack not available', 'Had work', 'Family or Friends meet', 'Ate outside'],
-    ask: { 'Had different snack': 'Which snack did you have?', 'Ate outside': 'What did you have?' },
+    options: ['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Snack not available', 'Had work', 'Family or Friends meet', 'Ate outside – busy with work', 'Ate outside – not in the mood'],
+    ask: { 'Had different snack': 'Which snack did you have?', ...OUT_ASK },
   },
 };
 const insteadCfg = slot => INSTEAD_BY_SLOT[slot] || { options: INSTEAD_OPTIONS, ask: { [DISH_OPTION]: 'What dish did you make?' } };
@@ -244,6 +250,7 @@ function dayHTML(d) {
         </div></div>`).join('')}
       <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to prep</button>
     </div>
+    ${eatOutHTML(date)}
     <div class="copy-row"><button class="btn soft" data-action="copy-next">📋 Copy this menu to next day</button></div>
   </article>`;
 }
@@ -281,7 +288,10 @@ function itemHTML(date, slot, it, label, ph) {
         ${[...cfg.options].sort((a, b) => a.localeCompare(b)).map(o => `<option ${it.instead === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
         <option value="__other" ${isOther ? 'selected' : ''}>Other…</option>
       </select>
-      <input class="inst inst-dish" data-field="detail" placeholder="${esc(askQ || 'What did you have?')}" value="${esc(it.detail)}" ${askQ ? '' : 'hidden'} style="margin-top:6px">
+      <div class="inst-line" ${askQ ? '' : 'hidden'}>
+        <input class="inst inst-dish" data-field="detail" placeholder="${esc(askQ || 'What did you have?')}" value="${esc(it.detail)}">
+        <label class="g-edit rs spent" ${isOutside(it.instead) ? '' : 'hidden'}><i>₹</i><input data-field="spent" type="number" min="0" step="any" inputmode="decimal" value="${esc(it.spent || '')}" placeholder="Amount" aria-label="Amount spent"></label>
+      </div>
       <input class="inst inst-other" data-field="instead" placeholder="Describe what happened instead" value="${isOther ? esc(it.instead) : ''}" ${isOther ? '' : 'hidden'} style="margin-top:6px">
     </div>`}
   </div>`;
@@ -296,7 +306,29 @@ function progressHTML(date) {
   return `<div class="progress" data-progress><span>${bits.join(' · ')}</span><i><b style="width:${done / n * 100}%"></b><em style="width:${dev / n * 100}%"></em></i></div>`;
 }
 
+// money spent on meals eaten outside, over a list of Dates
+function outsideSpend(days) {
+  const byMeal = {}; let total = 0, count = 0;
+  for (const d of days) {
+    const rec = data[key(d)];
+    if (!rec) continue;
+    for (const m of MEALS) {
+      const it = rec.meals[m.key];
+      if (!hasPlan(it) || it.done !== 'no' || !isOutside(it.instead)) continue;
+      const amt = parseFloat(it.spent) || 0;
+      count++; total += amt;
+      byMeal[m.key] = (byMeal[m.key] || 0) + amt;
+    }
+  }
+  return { total, count, byMeal };
+}
+function eatOutHTML(date) {
+  const o = outsideSpend([new Date(date + 'T00:00')]);
+  return `<div class="eatout" data-eatout ${o.count ? '' : 'hidden'}><span>🍽️ Eating out today</span><b>${money(o.total)}</b></div>`;
+}
 function refreshDay() {
+  const eo = document.querySelector(`.day[data-date="${view.day}"] [data-eatout]`);
+  if (eo) eo.outerHTML = eatOutHTML(view.day);
   const total = itemsOf(view.day).reduce((t, it) => t + mins(it), 0);
   const el = document.querySelector('[data-progress]');
   if (el) el.outerHTML = progressHTML(view.day);
@@ -366,6 +398,9 @@ function renderStats() {
         <div class="d-row"><em class="dot bad"></em><span>Deviated</span><b>${no}</b></div>
       </div>
     </div>
+    ${(() => { const o = outsideSpend(days); if (!o.count) return '';
+      const rows = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(m => `<div class="bar"><i style="width:${o.total ? Math.round(o.byMeal[m.key] / o.total * 100) : 0}%"></i><span>${plainLabel(m)}</span><b>${money(o.byMeal[m.key])}</b></div>`).join('');
+      return `<div class="eatout-card"><div class="eo-top"><span>🍽️ Spent eating out</span><b>${money(o.total)}</b></div><div class="g-sub">${o.count} meal${o.count === 1 ? '' : 's'} eaten outside</div>${rows}</div>`; })()}
     ${minPlanned ? `<p class="g-sub">Time: ${fmtMin(minDone)} done of ${fmtMin(minPlanned)} planned</p>` : ''}
     ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
       ${devMeals.length ? `<h3>Deviations by meal</h3>${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
@@ -587,11 +622,14 @@ root.addEventListener('change', e => {
     const itemEl = e.target.closest('.item');
     const it = getItem(itemEl.dataset.date, itemEl.dataset.slot, true);
     const other = itemEl.querySelector('.inst-other'), dish = itemEl.querySelector('.inst-dish');
+    const line = itemEl.querySelector('.inst-line'), spentBox = itemEl.querySelector('.spent');
     const v = e.target.value;
     other.hidden = v !== '__other';
     const q = insteadCfg(itemEl.dataset.slot).ask[v];
-    dish.hidden = !q;
+    line.hidden = !q;
     if (q) dish.placeholder = q;
+    spentBox.hidden = !isOutside(v);
+    if (!isOutside(v)) { it.spent = ''; spentBox.querySelector('input').value = ''; }
     it.instead = v === '__other' ? other.value : v;
     if (v === '__other') other.focus();
     if (q) dish.focus();

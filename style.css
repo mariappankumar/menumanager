@@ -650,3 +650,29 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .g-top{top:-12px;padding-top:24px;margin-top:-24px;border-radius:0}
 .groceries{border-top-left-radius:10px;border-top-right-radius:10px}
 #bought{border-top-left-radius:10px;border-top-right-radius:10px}
+
+/* eating out */
+.inst-line{display:flex;gap:6px;margin-top:6px}
+.inst-line[hidden]{display:none}
+.inst-line .inst-dish{flex:1 1 0;min-width:0;margin-top:0 !important}
+.inst-line .spent{flex:0 0 104px;margin:0 !important;border-color:#9d7a98}
+.inst-line .spent[hidden]{display:none}
+.eatout{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:10px 14px;border-radius:10px;background:#e4d4e1;color:#5d3f59;font-weight:600;font-size:.92rem}
+.eatout[hidden]{display:none}
+.eatout b{font-weight:700}
+.eatout-card{margin:12px 0 8px;padding:12px 14px;border-radius:10px;background:#f1e8ef;border:1px solid #d9c3d4}
+.eatout-card .eo-top{display:flex;justify-content:space-between;font-weight:700;color:#5d3f59}
+.eatout-card .eo-top b{font-size:1.15rem}
+.eatout-card .g-sub{margin:2px 0 8px}
+.eatout-card .bar i{background:#dcc3d6}
+:root[data-theme=dark] .eatout{background:#33283a;color:#d5b6d0}
+:root[data-theme=dark] .eatout-card{background:#2a2030;border-color:#4a3550}
+:root[data-theme=dark] .eatout-card .eo-top{color:#d5b6d0}
+:root[data-theme=dark] .eatout-card .bar i{background:#4a3550}
+.inst-line{align-items:stretch}
+.inst-line .inst-dish{height:auto;min-height:34px}
+.inst-line .spent{height:auto;min-height:34px;box-sizing:border-box;display:flex;align-items:center;padding:0 8px;background:#fff;border-radius:8px}
+.inst-line .spent input{border:0;background:transparent;width:100%;height:100%;padding:0;outline:0}
+.inst-line{align-items:center}
+.inst-line .inst-dish{height:40px !important;min-height:0;box-sizing:border-box}
+.inst-line .spent{height:40px !important;min-height:0 !important;box-sizing:border-box}
