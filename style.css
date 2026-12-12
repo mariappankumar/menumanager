@@ -866,3 +866,4 @@ main{contain:layout paint;transform:translateZ(0)}
 #stats .g-head{padding:0}
 #stats .g-head .stat-label{padding-left:2px}
 #stats .tile-title{margin:0 0 10px;padding-left:0}
+#stats .stat-tile h3.tile-title{margin:0 0 10px}
