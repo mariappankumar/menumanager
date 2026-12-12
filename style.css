@@ -564,3 +564,44 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .donut .d-ok{stroke:#7fb094}.donut .d-bad{stroke:#d1a07a}
 .dot.ok{background:#7fb094}.dot.bad{background:#d1a07a}
 .chips button{background:rgba(255,255,255,.14)}
+
+/* ===== one calm teal-blue scheme with a mauve "no" ===== */
+:root{--no:#7d5778;--no-l:#e4d4e1;--no-line:#9d7a98;--bar:#e4d4e1}
+:root[data-theme=dark]{--no:#c9a3c4;--no-l:#33283a;--no-line:#6a4e66;--bar:#4a3550}
+@media (prefers-color-scheme: dark){:root:not([data-theme]){--no:#c9a3c4;--no-l:#33283a;--no-line:#6a4e66;--bar:#4a3550}}
+
+/* tiles */
+.item.meal{--tint:#dcedf2;--accent:#6aa3b4}
+#bought,#groceries,#stats{--tint:#dcedf2;--accent:#6aa3b4}
+
+/* ✓ and ✕ when chosen */
+.pill.y input:checked+span{background:#bfdde6;border-color:#6aa3b4;color:#1d5f72}
+.pill.n input:checked+span{background:#e4d4e1;border-color:#9d7a98;color:#7d5778}
+:root[data-theme=dark] .pill.y input:checked+span{background:#1f4a56;border-color:#4f93a7;color:#a9d6e2}
+:root[data-theme=dark] .pill.n input:checked+span{background:#3a2c42;border-color:#8a678a;color:#d5b6d0}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) .pill.y input:checked+span{background:#1f4a56;border-color:#4f93a7;color:#a9d6e2}
+  :root:not([data-theme]) .pill.n input:checked+span{background:#3a2c42;border-color:#8a678a;color:#d5b6d0}
+}
+
+/* progress bar, toggles, buttons, ring */
+.progress b{background:#4f93a7}
+.progress span{color:#1d5f72}
+.groceries .seg{border-color:#6aa3b4}
+.groceries .seg button{color:#2f7184}
+.groceries .seg button.active{background:#4f93a7;color:#fff}
+.groceries .btn{background:#4f93a7}
+.donut .d-ok{stroke:#4f93a7}.donut .d-bad{stroke:#9d7a98}.donut .d-bg{stroke:#c7dde4}
+.dot.ok{background:#4f93a7}.dot.bad{background:#9d7a98}
+.rv-bar .ok{background:#4f93a7}.rv-bar .bad{background:#9d7a98}
+:root[data-theme=dark] .donut .d-bg{stroke:#2e4a53}
+
+/* dark mode: single dark-teal tile too */
+:root[data-theme=dark] .item.meal,:root[data-theme=dark] #bought,:root[data-theme=dark] #groceries,:root[data-theme=dark] #stats{--tint:#1b3640;--accent:#4f93a7}
+:root[data-theme=dark] .progress b{background:#4f93a7}
+:root[data-theme=dark] .progress span{color:#a9d6e2}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) .item.meal,:root:not([data-theme]) #bought,:root:not([data-theme]) #groceries,:root:not([data-theme]) #stats{--tint:#1b3640;--accent:#4f93a7}
+  :root:not([data-theme]) .progress b{background:#4f93a7}
+  :root:not([data-theme]) .progress span{color:#a9d6e2}
+}
