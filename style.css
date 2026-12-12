@@ -605,3 +605,9 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
   :root:not([data-theme]) .progress b{background:#4f93a7}
   :root:not([data-theme]) .progress span{color:#a9d6e2}
 }
+
+/* progress bar: light teal track, teal fill */
+.progress i{background:#cfe3e9;height:6px}
+.progress b{background:#4f93a7}
+:root[data-theme=dark] .progress i{background:#27434d}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) .progress i{background:#27434d}}
