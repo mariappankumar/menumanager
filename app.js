@@ -23,19 +23,19 @@ const INSTEAD_OPTIONS = [
 // `ask` lists the choices that open a follow-up box (choice -> its question).
 // Any choice that starts with "Ate outside" also shows an amount box.
 const OUT = t => 'Ate outside \u2013 ' + t;
-const OUT_COMMON = [OUT('had work outside'), OUT('busy to make food at home'), OUT('no mood to eat at home'), OUT('family or friends meet'), OUT('ingredients not available')];
+const OUT_COMMON = [OUT('had work outside'), OUT('busy to make food at home'), OUT('no mood to eat at home'), OUT('family or friends meet')];
 const askAll = (list, q, extra = {}) => ({ ...extra, ...Object.fromEntries(list.filter(o => o.startsWith('Ate outside')).map(o => [o, q])) });
 const isOutside = v => typeof v === 'string' && v.startsWith('Ate outside');
 const mkCfg = (plain, outs, ask) => { const options = [...plain, ...outs]; return { options, ask: askAll(options, 'What did you have?', ask) }; };
 // breakfast, lunch and dinner share one list, worded for the meal
-const mealCfg = m => mkCfg([`Made a different ${m}`, 'Not hungry'], [...OUT_COMMON, OUT(`lazy to make ${m}`)], { [`Made a different ${m}`]: 'What did you have?' });
+const mealCfg = m => mkCfg([`Made a different ${m}`, 'Not hungry'], [...OUT_COMMON, OUT('ran out of ingredients'), OUT(`lazy to make ${m}`)], { [`Made a different ${m}`]: 'What did you have?' });
 const INSTEAD_BY_SLOT = {
   breakfast: mealCfg('breakfast'),
   lunch: mealCfg('lunch'),
   dinner: mealCfg('dinner'),
-  snack: mkCfg(['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Had work'], [...OUT_COMMON, OUT('snack not available')], { 'Had different snack': 'Which snack did you have?' }),
+  snack: mkCfg(['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Had work'], [...OUT_COMMON, OUT('ingredients not available'), OUT('snack not available')], { 'Had different snack': 'Which snack did you have?' }),
   dryfruits: {
-    options: ['Dry fruit not available', 'Forgot to eat', 'Missed to soak', 'Had different ones'],
+    options: ['Ran out of dry fruits', 'Forgot to eat', 'Missed to soak', 'Had different ones'],
     ask: { 'Had different ones': 'Which dry fruits did you have?' },
   },
   fruit: {
@@ -71,8 +71,10 @@ for (const rec of Object.values(data)) {
   for (const k of ['breakfast', 'lunch', 'dinner']) {
     const it = ms[k];
     if (!it) continue;
+    if (it.instead === OUT('ingredients not available')) it.instead = OUT('ran out of ingredients');
     if (it.instead === 'Made a different dish' || it.instead === `Had a different ${k}`) it.instead = `Made a different ${k}`;
   }
+  if (ms.dryfruits && ms.dryfruits.instead === 'Dry fruit not available') ms.dryfruits.instead = 'Ran out of dry fruits';
   if (ms.breakfast && ms.breakfast.instead === 'Had only tea / coffee') {
     ms.breakfast.instead = 'Made a different breakfast';
     if (!ms.breakfast.detail) ms.breakfast.detail = 'Tea / coffee';
