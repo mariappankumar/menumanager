@@ -632,3 +632,15 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 
 #bought .del,#groceries .del{color:#7d5778;display:flex;align-items:center;justify-content:center;font-size:0;padding:0}
 #bought .del svg,#groceries .del svg{display:block}
+
+/* keep qty / price columns aligned whatever the item name length */
+.g-list li > label{flex:1 1 0;min-width:0}
+.g-list li input.g-q{flex:0 0 72px;width:72px}
+.g-list li .rs{flex:0 0 84px}
+.g-list li > label input[type=checkbox]{flex:0 0 22px;width:22px;height:22px;min-width:22px}
+.g-list li{gap:6px}
+.g-list li input.g-q{flex:0 0 64px;width:64px}
+.g-list li .rs{flex:0 0 80px}
+.g-list li .del{min-width:32px;width:32px;padding:0}
+.g-list li > label{gap:8px}
+.g-list li .g-name{font-size:.95rem}

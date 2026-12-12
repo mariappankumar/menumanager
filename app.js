@@ -414,9 +414,16 @@ function groceryKey() {
     ? mondayKey(weeksOf(view.year, view.month)[view.week])
     : `${view.year}-${pad(view.month + 1)}`;
 }
+// vegetables, then leaves, then fruits, then dairy & eggs
+const DEFAULT_GROCERIES = ['Onion', 'Tomato', 'Carrot', 'Beans', 'Curry leaves', 'Coriander leaves', 'Mint leaves', 'Apple', 'Pomegranate', 'Curd', 'Eggs'];
 function groceryList() {
   const bucket = groceries[gScope], k = groceryKey();
-  return bucket[k] || (bucket[k] = []);
+  if (!bucket[k]) {
+    // a brand-new weekly list starts with the usual items (all deletable); monthly starts empty
+    bucket[k] = gScope === 'week' ? DEFAULT_GROCERIES.map(name => ({ name, qty: '', price: '', bought: false })) : [];
+    saveGroceries();
+  }
+  return bucket[k];
 }
 function renderGroceries() {
   const list = groceryList();
