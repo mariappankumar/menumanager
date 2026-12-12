@@ -715,3 +715,16 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 :root[data-theme=dark] .lo-v{color:#8cc9d8}
 :root[data-theme=dark] .lo-l{color:#9db8c0}
 :root[data-theme=dark] .lo-dot.z{background:#2c5563}
+
+/* Plan Stats: each statistic in its own tile */
+#stats.groceries{background:none;border:0;box-shadow:none;padding:0}
+#stats .g-head{padding:0 2px}
+#stats .stat-label{padding:0 2px;font-size:.95rem;font-weight:700;color:#1d5f72;white-space:nowrap}
+#stats .stat-tile,#stats .cook-card,#stats .eatout-card{margin:0 0 12px;padding:12px 14px;border-radius:10px;box-shadow:0 1px 2px rgba(60,50,30,.06)}
+#stats .stat-tile,#stats .cook-card{background:#dcedf2;border:1px solid #cfe1e7;border-left:3px solid #6aa3b4}
+#stats .eatout-card{background:#f1e8ef;border:1px solid #e0d0dc;border-left:3px solid #9d7a98}
+#stats .stat-tile .g-sub{white-space:normal;font-weight:600;font-size:.9rem;margin:8px 0 0}
+#stats .stat-tile .donut-card{margin:0 0 4px}
+#stats .stat-tile h3{margin-top:12px}
+:root[data-theme=dark] #stats .stat-tile,:root[data-theme=dark] #stats .cook-card{background:#1b3640;border-color:#2c5563;border-left-color:#4f93a7}
+:root[data-theme=dark] #stats .eatout-card{background:#2a2030;border-color:#4a3550;border-left-color:#9d7a98}

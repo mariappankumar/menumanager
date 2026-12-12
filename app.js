@@ -446,7 +446,8 @@ function renderStats() {
   document.getElementById('stats').innerHTML = `
     <div class="g-head"><h2><span class="ico">📈</span>Plan statistics</h2>
       <div class="seg">${scopeBtn('day', 'Day')}${scopeBtn('week', 'Week')}${scopeBtn('month', 'Month')}</div></div>
-    <div class="g-sub">${label}</div>
+    <div class="g-sub stat-label">${label}</div>
+    <div class="stat-tile">
     <div class="rv donut-card">
       ${(() => { const C = 2 * Math.PI * 42, f = planned ? done / planned * C : 0, d = planned ? no / planned * C : 0;
         return `<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="${pct === null ? 'No data' : pct + '% on plan'}">
@@ -463,8 +464,9 @@ function renderStats() {
     </div>
     ${planned === 0 ? '<p class="g-sub">No meals planned in this period.</p>' : `
       ${devMeals.length ? `<h3>Deviations by meal</h3>${devMeals.map(mealBlock).join('')}` : (pending === 0 ? '<p class="g-sub">No deviations 🎉</p>' : '')}
-      ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(plainLabel).join(', ')}</p>` : ''}
+      ${cleanMeals.length && devMeals.length ? `<p class="g-sub">No deviations: ${cleanMeals.map(m => plainLabel(m).replace(/ /g, '\u00a0')).join(', ')}</p>` : ''}
       ${pending > 0 ? `<p class="g-sub">${pending} planned item${pending === 1 ? '' : 's'} not marked Yes/No yet.</p>` : ''}`}
+    </div>
     ${(() => { const c = cookTime(days); if (!c.total) return '';
       let items;
       if (sScope === 'day') items = MEALS.filter(m => c.byMeal[m.key]).map(m => ({ l: plainLabel(m).split(' ')[0], m: c.byMeal[m.key] }));
