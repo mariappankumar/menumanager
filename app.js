@@ -28,7 +28,7 @@ const askAll = (list, q, extra = {}) => ({ ...extra, ...Object.fromEntries(list.
 const isOutside = v => typeof v === 'string' && v.startsWith('Ate outside');
 const mkCfg = (plain, outs, ask) => { const options = [...plain, ...outs]; return { options, ask: askAll(options, 'What did you have?', ask) }; };
 // breakfast, lunch and dinner share one list, worded for the meal
-const mealCfg = m => mkCfg([`Had a different ${m}`, 'Not hungry'], [...OUT_COMMON, OUT(`lazy to make ${m}`)], { [`Had a different ${m}`]: 'What did you have?' });
+const mealCfg = m => mkCfg([`Made a different ${m}`, 'Not hungry'], [...OUT_COMMON, OUT(`lazy to make ${m}`)], { [`Made a different ${m}`]: 'What did you have?' });
 const INSTEAD_BY_SLOT = {
   breakfast: mealCfg('breakfast'),
   lunch: mealCfg('lunch'),
@@ -61,12 +61,16 @@ const OLD_TO_NEW = {
   'Snack not available': OUT('snack not available'),
 };
 let data = load();
-// breakfast / lunch / dinner now share one wording
+// breakfast / lunch / dinner now share one wording ("Made a different <meal>")
 for (const rec of Object.values(data)) {
   const ms = rec.meals || {};
-  for (const k of ['lunch', 'dinner']) if (ms[k] && ms[k].instead === 'Made a different dish') ms[k].instead = `Had a different ${k}`;
+  for (const k of ['breakfast', 'lunch', 'dinner']) {
+    const it = ms[k];
+    if (!it) continue;
+    if (it.instead === 'Made a different dish' || it.instead === `Had a different ${k}`) it.instead = `Made a different ${k}`;
+  }
   if (ms.breakfast && ms.breakfast.instead === 'Had only tea / coffee') {
-    ms.breakfast.instead = 'Had a different breakfast';
+    ms.breakfast.instead = 'Made a different breakfast';
     if (!ms.breakfast.detail) ms.breakfast.detail = 'Tea / coffee';
   }
 }
