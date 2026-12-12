@@ -513,6 +513,15 @@ function groceryKey() {
 }
 // vegetables, then leaves, then fruits, then dairy & eggs
 const DEFAULT_GROCERIES = ['Onion', 'Tomato', 'Carrot', 'Beans', 'Curry leaves', 'Coriander leaves', 'Mint leaves', 'Apple', 'Pomegranate', 'Curd', 'Eggs'];
+// one-time: lists that were created before the defaults existed get the usual items added (deletable)
+if (!localStorage.getItem('menuManager.groceryDefaults.v1')) {
+  Object.keys(groceries.week).forEach(k => {
+    const list = groceries.week[k], have = new Set(list.map(g => (g.name || '').trim().toLowerCase()));
+    DEFAULT_GROCERIES.forEach(name => { if (!have.has(name.toLowerCase())) list.push({ name, qty: '', price: '', bought: false }); });
+  });
+  saveGroceries();
+  localStorage.setItem('menuManager.groceryDefaults.v1', '1');
+}
 function groceryList() {
   const bucket = groceries[gScope], k = groceryKey();
   if (!bucket[k]) {
