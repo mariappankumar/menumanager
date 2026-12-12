@@ -676,3 +676,5 @@ input.g-edit.g-q{width:72px;flex:0 0 72px;text-align:center;color:var(--ink)}
 .inst-line{align-items:center}
 .inst-line .inst-dish{height:40px !important;min-height:0;box-sizing:border-box}
 .inst-line .spent{height:40px !important;min-height:0 !important;box-sizing:border-box}
+
+.inst-line .inst-dish,.inst-line .spent{height:34px !important}

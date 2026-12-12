@@ -21,28 +21,20 @@ const INSTEAD_OPTIONS = [
 ];
 // "What was done instead?" choices, specific to each kind of meal.
 // `ask` lists the choices that open a follow-up box (choice -> its question).
-const OUT_ASK = { 'Ate outside – had work outside': 'What did you have?', 'Ate outside – busy to make food at home': 'What did you have?', 'Ate outside – not in mood to eat at home': 'What did you have?' };
+// Any choice that starts with "Ate outside" also shows an amount box.
+const OUT = t => 'Ate outside \u2013 ' + t;
+const OUT_COMMON = [OUT('had work outside'), OUT('busy to make food at home'), OUT('no mood to eat at home'), OUT('family or friends meet'), OUT('ingredients not available')];
+const askAll = (list, q, extra = {}) => ({ ...extra, ...Object.fromEntries(list.filter(o => o.startsWith('Ate outside')).map(o => [o, q])) });
 const isOutside = v => typeof v === 'string' && v.startsWith('Ate outside');
+const mkCfg = (plain, outs, ask) => { const options = [...plain, ...outs]; return { options, ask: askAll(options, 'What did you have?', ask) }; };
 const INSTEAD_BY_SLOT = {
-  breakfast: {
-    options: ['Had a different breakfast', 'Ate outside – had work outside', 'Ate outside – busy to make food at home', 'Ate outside – not in mood to eat at home', 'Had only tea / coffee', 'Not hungry', 'Ingredients not available', 'Lazy to make breakfast', 'Family or Friends meet'],
-    ask: { 'Had a different breakfast': 'What did you have?', ...OUT_ASK },
-  },
-  lunch: {
-    options: ['Made a different dish', 'Ate outside – had work outside', 'Ate outside – busy to make food at home', 'Ate outside – not in mood to eat at home', 'Ingredients not available', 'Lazy to cook', 'Not hungry', 'Family or Friends meet'],
-    ask: { 'Made a different dish': 'What dish did you make?', ...OUT_ASK },
-  },
-  dinner: {
-    options: ['Made a different dish', 'Ate outside – had work outside', 'Ate outside – busy to make food at home', 'Ate outside – not in mood to eat at home', 'Ingredients not available', 'Lazy to make dinner', 'Family or Friends meet'],
-    ask: { 'Made a different dish': 'What dish did you make?', ...OUT_ASK },
-  },
+  breakfast: mkCfg(['Had a different breakfast', 'Had only tea / coffee', 'Not hungry'], [...OUT_COMMON, OUT('lazy to make breakfast')], { 'Had a different breakfast': 'What did you have?' }),
+  lunch: mkCfg([DISH_OPTION, 'Not hungry'], [...OUT_COMMON, OUT('lazy to cook')], { [DISH_OPTION]: 'What dish did you make?' }),
+  dinner: mkCfg([DISH_OPTION, 'Not hungry'], [...OUT_COMMON, OUT('lazy to make dinner')], { [DISH_OPTION]: 'What dish did you make?' }),
+  snack: mkCfg(['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Had work'], [...OUT_COMMON, OUT('snack not available')], { 'Had different snack': 'Which snack did you have?' }),
   fruit: {
     options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available'],
     ask: { 'Had different fruit': 'Which fruit did you have?', 'Had different snack': 'Which snack did you have?' },
-  },
-  snack: {
-    options: ['Had different snack', 'Had only tea / coffee', 'Not hungry', 'Snack not available', 'Had work', 'Family or Friends meet', 'Ate outside – had work outside', 'Ate outside – busy to make food at home', 'Ate outside – not in mood to eat at home'],
-    ask: { 'Had different snack': 'Which snack did you have?', ...OUT_ASK },
   },
 };
 const insteadCfg = slot => INSTEAD_BY_SLOT[slot] || { options: INSTEAD_OPTIONS, ask: { [DISH_OPTION]: 'What dish did you make?' } };
@@ -50,6 +42,21 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /* ---------- storage ---------- */
+// earlier wording of "instead" choices -> current wording
+const OLD_TO_NEW = {
+  'Had dinner outside': OUT('had work outside'),
+  'Had other work outside': OUT('had work outside'),
+  'Ate outside \u2013 busy with work': OUT('had work outside'),
+  'Not interested to eat at home': OUT('no mood to eat at home'),
+  'Ate outside \u2013 not in the mood': OUT('no mood to eat at home'),
+  'Ate outside \u2013 not in mood to eat at home': OUT('no mood to eat at home'),
+  'Family or Friends meet': OUT('family or friends meet'),
+  'Ingredients not available': OUT('ingredients not available'),
+  'Lazy to make dinner': OUT('lazy to make dinner'),
+  'Lazy to make breakfast': OUT('lazy to make breakfast'),
+  'Lazy to cook': OUT('lazy to cook'),
+  'Snack not available': OUT('snack not available'),
+};
 let data = load();
 // the old option "Had dinner outside" was renamed
 for (const rec of Object.values(data)) for (const it of Object.values(rec.meals || {}))
@@ -59,7 +66,7 @@ function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY) || '{}';
     // earlier wording of the "Ate outside" choices -> current wording
-    const fixed = raw.split('Ate outside \u2013 busy with work').join('Ate outside – had work outside').split('Ate outside \u2013 not in the mood"').join('Ate outside – not in mood to eat at home"');
+    const fixed = Object.entries(OLD_TO_NEW).reduce((t, [o, n]) => t.split('"instead":"' + o + '"').join('"instead":"' + n + '"'), raw);
     return JSON.parse(fixed) || {};
   } catch { return {}; }
 }
