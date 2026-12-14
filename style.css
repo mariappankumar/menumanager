@@ -891,35 +891,3 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 /* Title bar: month + week dropdowns only (arrows removed) */
 .nav-row [data-action=prev-week],.nav-row [data-action=next-week]{display:none}
 .nav-row #weekSel{font-size:.9rem}
-
-/* Plan page: meal selector, one meal open at a time */
-.day [data-pane]{display:none}
-.day[data-sel="warmWater"] [data-pane="warmWater"]{display:block}
-.day[data-sel="dryfruits"] [data-pane="dryfruits"]{display:block}
-.day[data-sel="breakfast"] [data-pane="breakfast"]{display:block}
-.day[data-sel="fruit"] [data-pane="fruit"]{display:block}
-.day[data-sel="lunch"] [data-pane="lunch"]{display:block}
-.day[data-sel="snack"] [data-pane="snack"]{display:block}
-.day[data-sel="dinner"] [data-pane="dinner"]{display:block}
-.day[data-sel="night"] [data-pane="night"]{display:block}
-
-.mpick{margin:2px 0 12px}
-.mrow{display:flex;gap:2px;align-items:flex-end}
-.mp{flex:1 1 0;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:#5b6b70;cursor:pointer}
-.mp .mi{width:36px;height:36px;border-radius:50%;background:var(--card,#fff);border:2px solid #c4d1d5;display:grid;place-items:center;font-size:1rem;box-sizing:border-box;transition:transform .15s,box-shadow .15s}
-.mp .mi svg,.mp .mi img{width:20px;height:20px}
-.mp .ml{font-size:.58rem;font-weight:600;line-height:1.1;white-space:nowrap}
-.mp.st-y .mi{background:#4e8497;border-color:#4e8497}
-.mp.st-n .mi{background:#b58aa8;border-color:#b58aa8}
-.mp.on .mi{width:42px;height:42px;font-size:1.15rem;box-shadow:0 0 0 2px var(--bg,#faf7f2),0 0 0 4px #b58aa8}
-.mp.on .ml{font-weight:800;color:#8a5a7d}
-.mp.st-y:not(.on) .mi,.mp.st-n:not(.on) .mi{opacity:.95}
-.mstep{display:flex;gap:10px;margin:12px 0 4px}
-.mstep .btn{flex:1;height:40px;border-radius:12px;font-weight:700}
-.mstep span{flex:1}
-.mrow{gap:5px}
-.mp .ml{font-size:.56rem;letter-spacing:-.01em}
-.mp .mi{width:34px;height:34px}
-.mp.on .mi{width:40px;height:40px}
-.mstep .btn:not(.soft){background:#4e8497;color:#fff}
-.mstep .btn.soft{background:#fff;border:1px solid #cfe1e7;color:#2f6b5f}

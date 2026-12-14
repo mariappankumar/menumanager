@@ -278,43 +278,14 @@ const pills = (name, val, extra = '', dis = '') => `<div class="yn" role="radiog
       <label class="pill n" title="No"><input type="radio" name="${name}" ${extra} value="no" aria-label="No" ${val === 'no' ? 'checked' : ''} ${dis}><span>✕</span></label>
     </div>`;
 
-/* ---------- meal selector (Plan page shows one meal at a time) ---------- */
-const SLOTS = [
-  { key: 'warmWater', short: 'Water', ico: ':glass:' },
-  ...MEALS.map(m => ({ key: m.key, short: { dryfruits: 'Nuts', breakfast: 'Breakfast', fruit: 'Fruit', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' }[m.key], ico: m.label.split(' ')[0] })),
-  { key: 'night', short: 'Night', ico: '🌙' },
-];
-let selSlot = null;
-function slotState(date, k) {
-  const rec = data[date] || { meals: {} };
-  if (k === 'warmWater') return rec.warmWater === 'yes' ? 'y' : rec.warmWater === 'no' ? 'n' : '';
-  if (k === 'night') return rec.warmWaterNight === 'yes' ? 'y' : rec.warmWaterNight === 'no' ? 'n' : '';
-  const it = rec.meals[k]; if (!it || !hasPlan(it)) return '';
-  return it.done === 'yes' ? 'y' : it.done === 'no' ? 'n' : '';
-}
-function defaultSlot(date) {
-  const first = SLOTS.find(sl => sl.key !== 'warmWater' && sl.key !== 'night' && hasPlan((data[date]?.meals || {})[sl.key]) && !slotState(date, sl.key));
-  return first ? first.key : 'breakfast';
-}
-function pickHTML(date) {
-  const i = SLOTS.findIndex(sl => sl.key === selSlot);
-  const nm = sl => sl.key === 'night' ? 'After dinner' : sl.key === 'warmWater' ? 'Warm water' : plainLabel(MEALS.find(m => m.key === sl.key));
-  const prev = SLOTS[i - 1], next = SLOTS[i + 1];
-  return `<div class="mpick" data-mpick>
-    <div class="mrow">${SLOTS.map(sl => `<button type="button" class="mp ${sl.key === selSlot ? 'on' : ''} st-${slotState(date, sl.key) || 'p'}" data-action="pick-slot" data-slot="${sl.key}" aria-label="${nm(sl)}" aria-pressed="${sl.key === selSlot}"><span class="mi">${iconHTML(sl.ico)}</span><span class="ml">${sl.short}</span></button>`).join('')}</div>
-  </div>`;
-}
 function dayHTML(d) {
   const date = key(d);
   const rec = data[date] || { meals: {} };
   const isToday = date === todayKey();
-  if (!selSlot) selSlot = defaultSlot(date);
-  return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}" data-sel="${selSlot}">
+  return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}">
     ${progressHTML(date)}
-    ${pickHTML(date)}
-    <div data-pane="warmWater">${wwHTML(date, rec, 'warmWater', ':glass: Warm water')}</div>
-    ${MEALS.map(m => `<div data-pane="${m.key}">${itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)}</div>`).join('')}
-    <div data-pane="night">
+    ${wwHTML(date, rec, 'warmWater', ':glass: Warm water')}
+    ${MEALS.map(m => itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)).join('')}
     <div class="section-title">🌙 After dinner</div>
     ${wwHTML(date, rec, 'warmWaterNight', ':glass: Warm water')}
     ${yesNo(date, 'soakAny', rec.soakAny, ':toque: Prep for tomorrow?')}
@@ -327,7 +298,6 @@ function dayHTML(d) {
           <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.2l13.5-2.6"/><path d="M10.3 5.2l-.2-1.1a1 1 0 0 1 .8-1.2l2-.4a1 1 0 0 1 1.2.8l.2 1.1"/><path d="M6.5 9h11"/><path d="M6.5 9l.9 10a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l.9-10"/><path d="M10 12.5v4.5M14 12.5v4.5"/></svg></button>
         </div></div>`).join('')}
       <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to prep</button>
-    </div>
     </div>
     ${eatOutHTML(date)}
     <div class="copy-row"><button class="btn soft" data-action="copy-next">📋 Copy this menu to next day</button></div>
@@ -411,7 +381,6 @@ function refreshDay() {
   const total = itemsOf(view.day).reduce((t, it) => t + mins(it), 0);
   const el = document.querySelector('[data-progress]');
   if (el) el.outerHTML = progressHTML(view.day);
-  const mp = document.querySelector('[data-mpick]'); if (mp) mp.outerHTML = pickHTML(view.day);
   renderChips();
   renderStats();
 }
@@ -826,11 +795,6 @@ root.addEventListener('click', e => {
   if (a === 'undo') {
     if (undoFn) undoFn();
     undoFn = null; document.getElementById('toast').hidden = true;
-  } else if (a === 'pick-slot') {
-    selSlot = btn.dataset.slot;
-    const art = document.querySelector('.day'); if (art) art.dataset.sel = selSlot;
-    const mp = document.querySelector('[data-mpick]'); if (mp) mp.outerHTML = pickHTML(view.day);
-    autosizeAll();
   } else if (a === 'menu') {
     menu.hidden = !menu.hidden;
   } else if (a === 'prev-week' || a === 'next-week') {
