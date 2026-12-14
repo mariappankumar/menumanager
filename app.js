@@ -375,9 +375,9 @@ function itemHTML(date, slot, it, label, ph) {
   const askQ = cfg.ask[it.instead];
   const dur = slot === 'dryfruits' ? '' : `<label class="dur ${mins(it) > 60 ? 'long' : ''}"><input class="num" data-field="dur" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" data-raw="${esc(it.dur)}" value="${esc(fmtDur(it.dur))}" aria-label="Duration in minutes"><span>min</span></label>`;
   return `<div class="item meal m-${slot}" data-date="${date}" data-slot="${slot}">
-    ${mhead(label, dur)}
     <div class="row prow">
       <textarea class="txt grow" rows="1" ${slot === 'dryfruits' ? `id="plan-${date}-dryfruits"` : ''} data-field="plan" autocomplete="off" placeholder="${esc(ph)}" aria-label="Plan">${esc(it.plan)}</textarea>
+      ${dur}
       ${pills(`r-${date}-${slot}`, it.done, '', planned ? '' : 'disabled')}
     </div>
     ${`<div class="instead" ${it.done === 'no' && planned ? '' : 'hidden'}>
@@ -836,6 +836,7 @@ let deferredPrompt = null;
 root.addEventListener('click', e => {
   const menu = document.getElementById('menu');
   if (!e.target.closest('#menu') && e.target.closest('[data-action]')?.dataset.action !== 'menu') menu.hidden = true;
+  if (!e.target.closest('.tickpop') && !e.target.closest('[data-action="cm-tick"]')) document.querySelector('.tickpop')?.remove();
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
@@ -849,15 +850,30 @@ root.addEventListener('click', e => {
     document.querySelectorAll('.day [data-sum]').forEach(el => el.classList.toggle('open', el.dataset.sum === openSlot));
     autosizeAll();
   } else if (a === 'cm-tick') {
-    e.stopPropagation();
     const slot = btn.dataset.slot, date = view.day, rec = dayRec(date);
-    if (slot === 'warmWater' || slot === 'night') {
-      const f = slot === 'night' ? 'warmWaterNight' : 'warmWater';
-      rec[f] = rec[f] === 'yes' ? '' : 'yes';
-    } else {
-      const it = getItem(date, slot, true);
-      if (!hasPlan(it)) { openSlot = slot; render(); const ta = document.querySelector(`[data-body="${slot}"] textarea`); if (ta) ta.focus(); return; }
-      it.done = it.done === 'yes' ? '' : 'yes';
+    const had = document.querySelector('.tickpop');
+    const same = had && had.dataset.slot === slot;
+    if (had) had.remove();
+    if (same) return;
+    // an item with no plan yet: open its editor first
+    if (slot !== 'warmWater' && slot !== 'night' && !hasPlan(getItem(date, slot, true))) {
+      openSlot = slot; render(); const ta = document.querySelector(`[data-body="${slot}"] textarea`); if (ta) ta.focus(); return;
+    }
+    const cur = slot === 'warmWater' ? rec.warmWater : slot === 'night' ? rec.warmWaterNight : getItem(date, slot, true).done;
+    const art = document.querySelector('.day'), ar = art.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    const pop = document.createElement('div');
+    pop.className = 'tickpop'; pop.dataset.slot = slot; pop.setAttribute('role', 'menu');
+    pop.innerHTML = `<button type="button" class="tp-y ${cur === 'yes' ? 'on' : ''}" data-action="cm-set" data-slot="${slot}" data-v="yes">✓ As planned</button><button type="button" class="tp-n ${cur === 'no' ? 'on' : ''}" data-action="cm-set" data-slot="${slot}" data-v="no">✗ Not as planned</button>${cur ? `<button type="button" class="tp-c" data-action="cm-set" data-slot="${slot}" data-v="">Clear</button>` : ''}`;
+    art.appendChild(pop);
+    const ph = pop.offsetHeight, below = br.bottom + ph + 8 < innerHeight - 90;
+    pop.style.top = (below ? br.bottom - ar.top + 6 : br.top - ar.top - ph - 6) + 'px';
+    pop.style.left = Math.max(4, Math.min(br.left - ar.left - 4, ar.width - pop.offsetWidth - 4)) + 'px';
+  } else if (a === 'cm-set') {
+    const slot = btn.dataset.slot, v = btn.dataset.v, date = view.day, rec = dayRec(date);
+    if (slot === 'warmWater' || slot === 'night') rec[slot === 'night' ? 'warmWaterNight' : 'warmWater'] = v;
+    else {
+      const it = getItem(date, slot, true); it.done = v;
+      if (v === 'no') openSlot = slot;     // open the editor so "What was done instead?" is right there
     }
     save(); render();
   } else if (a === 'menu') {

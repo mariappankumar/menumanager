@@ -944,3 +944,27 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 .copy-row .btn.pill{border:1.5px solid #4e8497;background:transparent;color:#4e8497;border-radius:20px;padding:7px 18px;font-weight:700;font-size:.85rem;height:auto;width:auto}
 .cm-t b .ico,.cm-t b svg,.cm-t b img{display:inline-block !important;vertical-align:-.2em;margin:0 2px 0 0}
 .cm-t b .ico{display:inline !important}
+
+/* done / not-as-planned is set with the circle on the row, so the editor has no ✓ ✕ buttons */
+.cm-body[data-body]:not([data-body=night]) .prow .yn,.cm-body[data-body=night] .m-water .yn{display:none}
+
+/* small chooser that opens when the circle is tapped */
+.day{position:relative}
+.tickpop{position:absolute;z-index:30;display:flex;flex-direction:column;min-width:170px;background:var(--card,#fff);border:1px solid #cfe1e7;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:4px}
+.tickpop button{border:0;background:none;text-align:left;font:inherit;font-weight:700;font-size:.9rem;padding:10px 12px;border-radius:9px;color:#2f3b3f;cursor:pointer}
+.tickpop .tp-y{color:#2f6b5f}
+.tickpop .tp-n{color:#8a5a7d}
+.tickpop .tp-c{color:#7b8a8f;font-weight:600;font-size:.82rem;border-top:1px solid #eef2f3;border-radius:0 0 9px 9px}
+.tickpop button.on{background:#eaf2f5}
+.tickpop .tp-n.on{background:#f3e9f0}
+
+/* minutes sit on the plan line (where the ✓ ✕ buttons used to be) */
+.cm-body .prow{display:flex;align-items:center;gap:8px}
+.cm-body .prow .dur{flex:0 0 auto;margin:0}
+.cm-body .prow textarea.grow{flex:1 1 0;min-width:0;width:auto}
+.cm-body .prow .dur{flex:0 0 84px;width:84px;max-width:84px}
+.cm-body .prow .dur .num{width:100%;box-sizing:border-box}
+.cm-body .prow .dur .num{font-size:.92rem;font-weight:400;line-height:1.3}
+.cm-body .prow .dur,.cm-body .prow .dur span{font-weight:400}
+.cm-body .prow .dur .num{font-size:.8rem}
+.cm-body .prow .dur span{font-size:.7rem}
