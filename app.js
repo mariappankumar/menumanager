@@ -278,15 +278,66 @@ const pills = (name, val, extra = '', dis = '') => `<div class="yn" role="radiog
       <label class="pill n" title="No"><input type="radio" name="${name}" ${extra} value="no" aria-label="No" ${val === 'no' ? 'checked' : ''} ${dis}><span>✕</span></label>
     </div>`;
 
+/* ---------- compact Plan page: grouped rows, details open on tap ---------- */
+const MAIN_SLOTS = ['breakfast', 'lunch', 'dinner'];
+const BITE_SLOTS = ['warmWater', 'dryfruits', 'fruit', 'snack'];
+let openSlot = null;
+function cmInfo(date, slot) {
+  const rec = data[date] || { meals: {} };
+  if (slot === 'warmWater') return { icon: iconHTML(':glass:'), name: 'Warm water', plan: (rec.warmWaterAdded || '').trim(), state: rec.warmWater || '', ph: 'Add what you add' };
+  if (slot === 'night') {
+    const soak = (rec.soak || []).map(k => (k.name || '').trim()).filter(Boolean);
+    const bits = [];
+    if ((rec.warmWaterNightAdded || '').trim()) bits.push('Warm water · ' + rec.warmWaterNightAdded.trim());
+    if (soak.length) bits.push('Prep: ' + soak.join(', '));
+    return { icon: '🌙', name: 'After dinner', plan: bits.join(' · '), state: rec.warmWaterNight || '', ph: 'Warm water, prep for tomorrow' };
+  }
+  const m = MEALS.find(x => x.key === slot), it = rec.meals[slot] || blank();
+  const planned = hasPlan(it);
+  return { icon: iconHTML(m.label.split(' ')[0]), name: plainLabel(m), plan: (it.plan || '').trim(), state: planned ? (it.done || '') : '', ph: 'Tap to plan', min: m.noDur ? 0 : mins(it), reason: planned && it.done === 'no' ? (it.instead || '') : '' };
+}
+const tickHTML = (slot, st) => `<button type="button" class="cm-tick st-${st || 'p'}" data-action="cm-tick" data-slot="${slot}" aria-label="Mark done">${st === 'y' ? '✓' : st === 'no' || st === 'n' ? '✗' : ''}</button>`;
+function cmSum(date, slot, kind) {
+  const i = cmInfo(date, slot);
+  const st = i.state === 'yes' ? 'y' : i.state === 'no' ? 'n' : '';
+  const open = openSlot === slot ? ' open' : '';
+  const sub = i.plan ? `${esc(i.plan)}${i.reason ? ` · <em>${esc(i.reason)}</em>` : ''}` : `<span class="ph">${i.ph}</span>`;
+  const t = `<div class="cm-t"><b>${i.icon} ${i.name}</b><small>${sub}</small></div>`;
+  if (kind === 'tile') return `<div class="cm-sum cm-tile st-${st || 'p'}${open}" data-sum="${slot}" data-action="cm-open" data-slot="${slot}" role="button" tabindex="0">${t}${tickHTML(slot, st)}</div>`;
+  return `<div class="cm-sum cm-row st-${st || 'p'}${open}" data-sum="${slot}" data-action="cm-open" data-slot="${slot}" role="button" tabindex="0">${tickHTML(slot, st)}${t}${i.min ? `<span class="cm-min">${i.min} min</span>` : ''}<span class="cm-arr">▾</span></div>`;
+}
+function refreshSums() {
+  const date = view.day;
+  document.querySelectorAll('.day [data-sum]').forEach(el => {
+    const slot = el.dataset.sum;
+    el.outerHTML = cmSum(date, slot, el.classList.contains('cm-tile') ? 'tile' : 'row');
+  });
+}
+function eatOutHTML(date) {
+  const o = outsideSpend([new Date(date + 'T00:00')]);
+  const names = MEALS.filter(m => o.byMeal[m.key] !== undefined).map(plainLabel);
+  const who = names.length > 3 ? `${names.length} meals` : names.join(', ');
+  const amt = o.total ? `: ${money(o.total).replace(/\.00$/, '')}` : '';
+  return `<div class="eatcap" data-eatout ${o.count ? '' : 'hidden'}>🍽️ Ate out today${amt}${who ? ' · ' + who : ''}</div>`;
+}
+
+const DEL_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.2l13.5-2.6"/><path d="M10.3 5.2l-.2-1.1a1 1 0 0 1 .8-1.2l2-.4a1 1 0 0 1 1.2.8l.2 1.1"/><path d="M6.5 9h11"/><path d="M6.5 9l.9 10a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l.9-10"/><path d="M10 12.5v4.5M14 12.5v4.5"/></svg>`;
 function dayHTML(d) {
   const date = key(d);
   const rec = data[date] || { meals: {} };
   const isToday = date === todayKey();
-  return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}">
+  const body = (slot, html, wide) => `<div class="cm-body${wide ? ' cm-wide' : ''}${slot === 'night' ? '' : ' cm-nohead'}" data-body="${slot}">${html}</div>`;
+  const itemBody = slot => { const m = MEALS.find(x => x.key === slot); return itemHTML(date, slot, rec.meals[slot] || blank(), m.label, m.ph); };
+  const biteBody = slot => slot === 'warmWater' ? wwHTML(date, rec, 'warmWater', ':glass: Warm water') : itemBody(slot);
+  return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}" data-open="${openSlot || ''}">
     ${progressHTML(date)}
-    ${wwHTML(date, rec, 'warmWater', ':glass: Warm water')}
-    ${MEALS.map(m => itemHTML(date, m.key, rec.meals[m.key] || blank(), m.label, m.ph)).join('')}
-    <div class="section-title">🌙 After dinner</div>
+    ${eatOutHTML(date)}
+    <div class="cgrp">MEALS</div>
+    <div class="clist">${MAIN_SLOTS.map(sl => `<div class="cm">${cmSum(date, sl, 'row')}${body(sl, itemBody(sl))}</div>`).join('')}</div>
+    <div class="cgrp">BITES &amp; DRINKS</div>
+    <div class="cgrid">${[...BITE_SLOTS.slice(0, 1), ...MEALS.map(m => m.key).filter(k => !MAIN_SLOTS.includes(k))].map(sl => cmSum(date, sl, 'tile') + body(sl, biteBody(sl), true)).join('')}</div>
+    <div class="cgrp">AFTER DINNER</div>
+    <div class="clist"><div class="cm">${cmSum(date, 'night', 'row')}${body('night', `
     ${wwHTML(date, rec, 'warmWaterNight', ':glass: Warm water')}
     ${yesNo(date, 'soakAny', rec.soakAny, ':toque: Prep for tomorrow?')}
     <div class="item meal m-soak" ${rec.soakAny === 'yes' ? '' : 'hidden'}>
@@ -295,12 +346,11 @@ function dayHTML(d) {
         <div class="row">
           <input class="txt" data-sfield="name" placeholder="e.g. Soak chana, chop onions" value="${esc(k.name)}" aria-label="Item to prep">
           ${pills(`sk-${date}-${k.id}`, k.done, 'data-soakdone')}
-          <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.2l13.5-2.6"/><path d="M10.3 5.2l-.2-1.1a1 1 0 0 1 .8-1.2l2-.4a1 1 0 0 1 1.2.8l.2 1.1"/><path d="M6.5 9h11"/><path d="M6.5 9l.9 10a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l.9-10"/><path d="M10 12.5v4.5M14 12.5v4.5"/></svg></button>
+          <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove">${DEL_SVG}</button>
         </div></div>`).join('')}
       <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to prep</button>
-    </div>
-    ${eatOutHTML(date)}
-    <div class="copy-row"><button class="btn soft" data-action="copy-next">📋 Copy this menu to next day</button></div>
+    </div>`)}</div></div>
+    <div class="copy-row"><button class="btn pill" data-action="copy-next">📋 Copy to next day</button></div>
   </article>`;
 }
 
@@ -371,16 +421,13 @@ function outsideSpend(days) {
   }
   return { total, count, byMeal };
 }
-function eatOutHTML(date) {
-  const o = outsideSpend([new Date(date + 'T00:00')]);
-  return `<div class="eatout" data-eatout ${o.count ? '' : 'hidden'}><span>🍽️ Eating out today</span><b>${money(o.total)}</b></div>`;
-}
 function refreshDay() {
   const eo = document.querySelector(`.day[data-date="${view.day}"] [data-eatout]`);
   if (eo) eo.outerHTML = eatOutHTML(view.day);
   const total = itemsOf(view.day).reduce((t, it) => t + mins(it), 0);
   const el = document.querySelector('[data-progress]');
   if (el) el.outerHTML = progressHTML(view.day);
+  refreshSums();
   renderChips();
   renderStats();
 }
@@ -692,12 +739,12 @@ root.addEventListener('input', e => {
   }
   if (e.target.dataset?.rfield) {
     dayRec(e.target.closest('[data-date]').dataset.date)[e.target.dataset.rfield] = e.target.value;
-    save(); return;
+    save(); refreshSums(); return;
   }
   if (e.target.dataset?.sfield) {
     const row = e.target.closest('.soakrow');
     dayRec(row.dataset.date).soak.find(k => k.id === row.dataset.id).name = e.target.value;
-    save(); renderStats(); return;
+    save(); renderStats(); refreshSums(); return;
   }
   const f = e.target.dataset?.field;
   if (!f) return;
@@ -732,7 +779,7 @@ root.addEventListener('change', e => {
       const rec = dayRec(e.target.closest('[data-date]').dataset.date);
       if (!rec.soak || !rec.soak.length) rec.soak = [{ id: Math.random().toString(36).slice(2, 9), name: '', done: null }];
     }
-    save(); renderStats();
+    save(); renderStats(); refreshSums();
     if (e.target.dataset.rec === 'soakAny') {
       render();
       if (e.target.value === 'yes') document.querySelector('.soakrow .txt')?.focus();
@@ -756,7 +803,7 @@ root.addEventListener('change', e => {
     it.instead = v === '__other' ? other.value : v;
     if (v === '__other') other.focus();
     if (q) dish.focus();
-    save(); renderStats();
+    save(); renderStats(); refreshSums();
   } else if (e.target.type === 'radio') {
     const itemEl = e.target.closest('.item');
     const { date, slot } = itemEl.dataset;
@@ -795,6 +842,24 @@ root.addEventListener('click', e => {
   if (a === 'undo') {
     if (undoFn) undoFn();
     undoFn = null; document.getElementById('toast').hidden = true;
+  } else if (a === 'cm-open') {
+    const slot = btn.dataset.slot;
+    openSlot = openSlot === slot ? null : slot;
+    const art = document.querySelector('.day'); if (art) art.dataset.open = openSlot || '';
+    document.querySelectorAll('.day [data-sum]').forEach(el => el.classList.toggle('open', el.dataset.sum === openSlot));
+    autosizeAll();
+  } else if (a === 'cm-tick') {
+    e.stopPropagation();
+    const slot = btn.dataset.slot, date = view.day, rec = dayRec(date);
+    if (slot === 'warmWater' || slot === 'night') {
+      const f = slot === 'night' ? 'warmWaterNight' : 'warmWater';
+      rec[f] = rec[f] === 'yes' ? '' : 'yes';
+    } else {
+      const it = getItem(date, slot, true);
+      if (!hasPlan(it)) { openSlot = slot; render(); const ta = document.querySelector(`[data-body="${slot}"] textarea`); if (ta) ta.focus(); return; }
+      it.done = it.done === 'yes' ? '' : 'yes';
+    }
+    save(); render();
   } else if (a === 'menu') {
     menu.hidden = !menu.hidden;
   } else if (a === 'prev-week' || a === 'next-week') {

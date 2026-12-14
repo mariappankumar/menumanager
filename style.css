@@ -891,3 +891,56 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 /* Title bar: month + week dropdowns only (arrows removed) */
 .nav-row [data-action=prev-week],.nav-row [data-action=next-week]{display:none}
 .nav-row #weekSel{font-size:.9rem}
+
+/* ===== Compact Plan page: grouped rows, details open on tap ===== */
+.day .cm-body{display:none}
+.day[data-open="warmWater"] [data-body="warmWater"]{display:block}
+.day[data-open="dryfruits"] [data-body="dryfruits"]{display:block}
+.day[data-open="breakfast"] [data-body="breakfast"]{display:block}
+.day[data-open="fruit"] [data-body="fruit"]{display:block}
+.day[data-open="lunch"] [data-body="lunch"]{display:block}
+.day[data-open="snack"] [data-body="snack"]{display:block}
+.day[data-open="dinner"] [data-body="dinner"]{display:block}
+.day[data-open="night"] [data-body="night"]{display:block}
+
+.cgrp{font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#4e6a74;margin:12px 4px 5px}
+.eatcap{font-size:.78rem;font-weight:600;color:#8a5a7d;margin:0 2px 2px;border-left:3px solid #b58aa8;padding-left:7px}
+.eatcap[hidden]{display:none}
+.clist{background:var(--card,#fff);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden;border-left:3px solid #6aa3b4}
+.clist .cm+.cm{border-top:1px solid color-mix(in srgb,var(--line,#e3e8ea) 70%,transparent)}
+.cm-sum{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cm-row{display:flex;align-items:center;gap:10px;padding:9px 12px}
+.cm-t{flex:1;min-width:0}
+.cm-t b{display:block;font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-t small{display:block;font-size:.78rem;color:#5b6b70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-t small em{font-style:normal;color:#8a5a7d}
+.cm-t small .ph{color:#9aa8ad}
+.cm-min{font-size:.75rem;color:#2f6b5f;font-weight:600;background:#e8f1f4;border-radius:10px;padding:2px 8px;flex:0 0 auto}
+.cm-arr{color:#9aa8ad;font-size:.85rem;transition:transform .15s;flex:0 0 auto}
+.cm-sum.open .cm-arr{transform:rotate(180deg)}
+.cm-tick{width:26px;height:26px;flex:0 0 auto;border-radius:50%;border:2px solid #b9c7cc;background:transparent;color:#fff;font:700 .85rem/1 inherit;display:grid;place-items:center;padding:0;box-sizing:border-box;cursor:pointer}
+.cm-tick.st-y{background:#4e8497;border-color:#4e8497}
+.cm-tick.st-n{background:#b58aa8;border-color:#b58aa8}
+.cm-row.open{background:color-mix(in srgb,#6aa3b4 12%,var(--card,#fff))}
+.cm-row.open.st-n{background:color-mix(in srgb,#b58aa8 16%,var(--card,#fff))}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-flow:row dense}
+.cm-tile{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:12px;background:var(--card,#fff);border:1px solid #dfe7ea}
+.cm-tile.st-y{background:#e8f1f4;border-color:#b9d5de}
+.cm-tile.st-n{background:#f3e9f0;border-color:#dcc3d6}
+.cm-tile.open{border-color:#4e8497;box-shadow:0 0 0 1px #4e8497}
+.cm-tile .cm-t b{font-size:.84rem}
+.cm-tile .cm-t small{font-size:.74rem}
+.cm-tile .cm-tick{width:22px;height:22px;font-size:.75rem}
+.cm-wide{grid-column:1/-1;background:#e3f0f4;border:1px solid #4e8497;border-radius:12px}
+/* the existing editors, tucked inside the compact rows */
+.cm-body .item.meal{margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:6px 12px 12px}
+.cm-body.cm-wide .item.meal{padding:8px 10px 10px}
+.cm-body.cm-nohead .item.meal .mhead .ico,.cm-body.cm-nohead .item.meal .mhead .mname{display:none}
+.cm-body.cm-nohead .item.meal .mhead:not(:has(.dur)){display:none}
+.cm-body.cm-nohead .item.meal .mhead{justify-content:flex-end;margin-bottom:4px}
+.cm-body[data-body=night] .section-title{display:none}
+.cm-body .item.meal+.item.meal{border-top:1px solid color-mix(in srgb,var(--line,#e3e8ea) 70%,transparent)}
+.copy-row{display:flex;justify-content:center;margin-top:14px}
+.copy-row .btn.pill{border:1.5px solid #4e8497;background:transparent;color:#4e8497;border-radius:20px;padding:7px 18px;font-weight:700;font-size:.85rem;height:auto;width:auto}
+.cm-t b .ico,.cm-t b svg,.cm-t b img{display:inline-block !important;vertical-align:-.2em;margin:0 2px 0 0}
+.cm-t b .ico{display:inline !important}
