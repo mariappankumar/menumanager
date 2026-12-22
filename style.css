@@ -973,3 +973,12 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 
 /* sync state in the ⋯ menu */
 .sync-status{padding:10px 14px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+/* Done closes the open box */
+.cm-done{display:block;width:calc(100% - 24px);margin:4px 12px 12px;padding:10px;border:0;border-radius:10px;background:var(--head);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+/* a long "instead" choice must not stretch the page past the screen */
+.days{grid-template-columns:minmax(0,1fr)}
+.day,.day *{min-width:0}
+.day select{max-width:100%}
+/* same size as the "What was done instead?" box */
+.cm-done{height:34px;min-height:0;padding:0 12px;border-radius:8px;font-size:.92rem}

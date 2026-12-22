@@ -326,7 +326,7 @@ function dayHTML(d) {
   const date = key(d);
   const rec = data[date] || { meals: {} };
   const isToday = date === todayKey();
-  const body = (slot, html, wide) => `<div class="cm-body${wide ? ' cm-wide' : ''}${slot === 'night' ? '' : ' cm-nohead'}" data-body="${slot}">${html}</div>`;
+  const body = (slot, html, wide) => `<div class="cm-body${wide ? ' cm-wide' : ''}${slot === 'night' ? '' : ' cm-nohead'}" data-body="${slot}">${html}<button type="button" class="cm-done" data-action="cm-open" data-slot="${slot}">✓ Done</button></div>`;
   const itemBody = slot => { const m = MEALS.find(x => x.key === slot); return itemHTML(date, slot, rec.meals[slot] || blank(), m.label, m.ph); };
   const biteBody = slot => slot === 'warmWater' ? wwHTML(date, rec, 'warmWater', ':glass: Warm water') : itemBody(slot);
   return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}" data-open="${openSlot || ''}">
