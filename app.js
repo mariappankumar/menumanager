@@ -39,7 +39,7 @@ const INSTEAD_BY_SLOT = {
     ask: { 'Had different ones': 'Which dry fruits did you have?' },
   },
   fruit: {
-    options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available'],
+    options: ['Had different fruit', 'Had different snack', 'Had tea / coffee', 'Had work', 'Fruit not available', 'Not hungry'],
     ask: { 'Had different fruit': 'Which fruit did you have?', 'Had different snack': 'Which snack did you have?' },
   },
 };
