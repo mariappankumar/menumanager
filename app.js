@@ -89,13 +89,13 @@ function load() {
     return JSON.parse(fixed) || {};
   } catch { return {}; }
 }
-function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); window.syncTouch?.(); }
 let groceries = loadGroceries();   // { week: { 'YYYY-MM-DD(monday)': [item] }, month: { 'YYYY-MM': [item] } }
 function loadGroceries() {
   try { const g = JSON.parse(localStorage.getItem(GROC_KEY)); if (g && g.week && g.month) return g; } catch {}
   return { week: {}, month: {} };
 }
-function saveGroceries() { localStorage.setItem(GROC_KEY, JSON.stringify(groceries)); }
+function saveGroceries() { localStorage.setItem(GROC_KEY, JSON.stringify(groceries)); window.syncTouch?.(); }
 
 /* ---------- preferences (theme, text size, last tab) ---------- */
 const PREF_KEY = 'menuManager.prefs.v1';

@@ -970,3 +970,6 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 .cm-body .prow .dur span{font-size:.7rem}
 .cm-body .prow .dur{height:34px;box-sizing:border-box;display:flex;align-items:center}
 .cm-body .prow .dur .num{height:100%;padding-top:0;padding-bottom:0}
+
+/* sync state in the ⋯ menu */
+.sync-status{padding:10px 14px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}

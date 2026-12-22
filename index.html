@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Menu Manager">
-<link rel="stylesheet" href="style.css?v=176">
+<link rel="stylesheet" href="style.css?v=177">
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +28,7 @@
     <button id="installBtn" data-action="install" hidden>📲 Install app</button>
     <button id="themeBtn" data-action="theme">🌓 Theme: Auto</button>
     <button id="sizeBtn" data-action="size">🔤 Text size: Normal</button>
+    <div id="syncStatus" class="sync-status" aria-live="polite">Syncing…</div>
   </div>
   <nav class="chips" id="dayChips" aria-label="Days of the week"></nav>
 </header>
@@ -50,6 +51,7 @@
   <button data-action="tab" data-tab="summary"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span>Plan Stats</button>
 </nav>
 
-<script src="app.js?v=172"></script>
+<script src="app.js?v=177"></script>
+<script src="sync.js?v=177"></script>
 </body>
 </html>
