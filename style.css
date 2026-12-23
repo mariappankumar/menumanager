@@ -985,3 +985,45 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 
 /* After dinner: two tiles */
 .day[data-open="prep"] [data-body="prep"]{display:block}
+
+/* compact Plan page in dark mode (chosen theme, or the phone's when Auto) */
+:root[data-theme=dark] .cgrp{color:#9fbcc6}
+:root[data-theme=dark] .cm-t small{color:#a9bcb9}
+:root[data-theme=dark] .cm-t small em, :root[data-theme=dark] .eatcap{color:#d4a9c8}
+:root[data-theme=dark] .cm-t small .ph{color:#7f938f}
+:root[data-theme=dark] .cm-min{background:#1b3640;color:#bfe0d8}
+:root[data-theme=dark] .cm-tick:not(.st-y):not(.st-n){border-color:#5b7178}
+:root[data-theme=dark] .cm-tile{border-color:#2f3d36}
+:root[data-theme=dark] .cm-tile.st-y{background:#1b3640;border-color:#35606d}
+:root[data-theme=dark] .cm-tile.st-n{background:#33232f;border-color:#6a4a61}
+:root[data-theme=dark] .cm-tile.open{border-color:#6aa3b4}
+:root[data-theme=dark] .cm-wide{background:#162a31;border-color:#4f93a7}
+:root[data-theme=dark] .tickpop{border-color:#35606d}
+:root[data-theme=dark] .tickpop button{color:#e8efe9}
+:root[data-theme=dark] .tickpop .tp-y{color:#8fd4b0}
+:root[data-theme=dark] .tickpop .tp-n{color:#d4a9c8}
+:root[data-theme=dark] .tickpop .tp-c{color:#9db0a5;border-top-color:#2f3d36}
+:root[data-theme=dark] .tickpop button.on{background:#1b3640}
+:root[data-theme=dark] .tickpop .tp-n.on{background:#33232f}
+:root[data-theme=dark] .copy-row .btn.pill{color:#9fd0dd;border-color:#4f93a7}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme]) .cgrp{color:#9fbcc6}
+:root:not([data-theme]) .cm-t small{color:#a9bcb9}
+:root:not([data-theme]) .cm-t small em, :root:not([data-theme]) .eatcap{color:#d4a9c8}
+:root:not([data-theme]) .cm-t small .ph{color:#7f938f}
+:root:not([data-theme]) .cm-min{background:#1b3640;color:#bfe0d8}
+:root:not([data-theme]) .cm-tick:not(.st-y):not(.st-n){border-color:#5b7178}
+:root:not([data-theme]) .cm-tile{border-color:#2f3d36}
+:root:not([data-theme]) .cm-tile.st-y{background:#1b3640;border-color:#35606d}
+:root:not([data-theme]) .cm-tile.st-n{background:#33232f;border-color:#6a4a61}
+:root:not([data-theme]) .cm-tile.open{border-color:#6aa3b4}
+:root:not([data-theme]) .cm-wide{background:#162a31;border-color:#4f93a7}
+:root:not([data-theme]) .tickpop{border-color:#35606d}
+:root:not([data-theme]) .tickpop button{color:#e8efe9}
+:root:not([data-theme]) .tickpop .tp-y{color:#8fd4b0}
+:root:not([data-theme]) .tickpop .tp-n{color:#d4a9c8}
+:root:not([data-theme]) .tickpop .tp-c{color:#9db0a5;border-top-color:#2f3d36}
+:root:not([data-theme]) .tickpop button.on{background:#1b3640}
+:root:not([data-theme]) .tickpop .tp-n.on{background:#33232f}
+:root:not([data-theme]) .copy-row .btn.pill{color:#9fd0dd;border-color:#4f93a7}
+}
