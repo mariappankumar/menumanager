@@ -982,3 +982,6 @@ main.scrolled #groceries .g-top,main.scrolled #bought .g-top{clip-path:none;-web
 .day select{max-width:100%}
 /* same size as the "What was done instead?" box */
 .cm-done{height:34px;min-height:0;padding:0 12px;border-radius:8px;font-size:.92rem}
+
+/* After dinner: two tiles */
+.day[data-open="prep"] [data-body="prep"]{display:block}

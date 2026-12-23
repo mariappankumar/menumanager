@@ -285,12 +285,10 @@ let openSlot = null;
 function cmInfo(date, slot) {
   const rec = data[date] || { meals: {} };
   if (slot === 'warmWater') return { icon: iconHTML(':glass:'), name: 'Warm water', plan: (rec.warmWaterAdded || '').trim(), state: rec.warmWater || '', ph: 'Add what you add' };
-  if (slot === 'night') {
+  if (slot === 'night') return { icon: iconHTML(':glass:'), name: 'Warm water', plan: (rec.warmWaterNightAdded || '').trim(), state: rec.warmWaterNight || '', ph: 'Add what you add' };
+  if (slot === 'prep') {
     const soak = (rec.soak || []).map(k => (k.name || '').trim()).filter(Boolean);
-    const bits = [];
-    if ((rec.warmWaterNightAdded || '').trim()) bits.push('Warm water · ' + rec.warmWaterNightAdded.trim());
-    if (soak.length) bits.push('Prep: ' + soak.join(', '));
-    return { icon: '🌙', name: 'After dinner', plan: bits.join(' · '), state: rec.warmWaterNight || '', ph: 'Warm water, prep for tomorrow' };
+    return { icon: iconHTML(':toque:'), name: 'Prep', plan: rec.soakAny === 'no' ? 'Nothing to prep' : soak.join(', '), state: rec.soakAny || '', ph: 'Prep for tomorrow?' };
   }
   const m = MEALS.find(x => x.key === slot), it = rec.meals[slot] || blank();
   const planned = hasPlan(it);
@@ -326,7 +324,7 @@ function dayHTML(d) {
   const date = key(d);
   const rec = data[date] || { meals: {} };
   const isToday = date === todayKey();
-  const body = (slot, html, wide) => `<div class="cm-body${wide ? ' cm-wide' : ''}${slot === 'night' ? '' : ' cm-nohead'}" data-body="${slot}">${html}<button type="button" class="cm-done" data-action="cm-open" data-slot="${slot}">✓ Done</button></div>`;
+  const body = (slot, html, wide) => `<div class="cm-body${wide ? ' cm-wide' : ''}${slot === 'prep' ? '' : ' cm-nohead'}" data-body="${slot}">${html}<button type="button" class="cm-done" data-action="cm-open" data-slot="${slot}">✓ Done</button></div>`;
   const itemBody = slot => { const m = MEALS.find(x => x.key === slot); return itemHTML(date, slot, rec.meals[slot] || blank(), m.label, m.ph); };
   const biteBody = slot => slot === 'warmWater' ? wwHTML(date, rec, 'warmWater', ':glass: Warm water') : itemBody(slot);
   return `<article class="day ${isToday ? 'today' : ''}" data-date="${date}" data-open="${openSlot || ''}">
@@ -337,8 +335,7 @@ function dayHTML(d) {
     <div class="cgrp">BITES &amp; DRINKS</div>
     <div class="cgrid">${[...BITE_SLOTS.slice(0, 1), ...MEALS.map(m => m.key).filter(k => !MAIN_SLOTS.includes(k))].map(sl => cmSum(date, sl, 'tile') + body(sl, biteBody(sl), true)).join('')}</div>
     <div class="cgrp">AFTER DINNER</div>
-    <div class="clist"><div class="cm">${cmSum(date, 'night', 'row')}${body('night', `
-    ${wwHTML(date, rec, 'warmWaterNight', ':glass: Warm water')}
+    <div class="cgrid">${cmSum(date, 'night', 'tile')}${body('night', wwHTML(date, rec, 'warmWaterNight', ':glass: Warm water'), true)}${cmSum(date, 'prep', 'tile')}${body('prep', `
     ${yesNo(date, 'soakAny', rec.soakAny, ':toque: Prep for tomorrow?')}
     <div class="item meal m-soak" ${rec.soakAny === 'yes' ? '' : 'hidden'}>
       ${mhead(':toqueq: What to prep')}
@@ -349,7 +346,7 @@ function dayHTML(d) {
           <button class="del" data-action="del-soak" aria-label="Remove this item" title="Remove">${DEL_SVG}</button>
         </div></div>`).join('')}
       <button class="btn small soak-add" data-action="add-soak" data-date="${date}">+ Add item to prep</button>
-    </div>`)}</div></div>
+    </div>`, true)}</div>
     <div class="copy-row"><button class="btn pill" data-action="copy-next">📋 Copy to next day</button></div>
   </article>`;
 }
@@ -856,21 +853,33 @@ root.addEventListener('click', e => {
     if (had) had.remove();
     if (same) return;
     // an item with no plan yet: open its editor first
-    if (slot !== 'warmWater' && slot !== 'night' && !hasPlan(getItem(date, slot, true))) {
+    if (!['warmWater', 'night', 'prep'].includes(slot) && !hasPlan(getItem(date, slot, true))) {
       openSlot = slot; render(); const ta = document.querySelector(`[data-body="${slot}"] textarea`); if (ta) ta.focus(); return;
     }
-    const cur = slot === 'warmWater' ? rec.warmWater : slot === 'night' ? rec.warmWaterNight : getItem(date, slot, true).done;
+    const cur = slot === 'prep' ? rec.soakAny : slot === 'warmWater' ? rec.warmWater : slot === 'night' ? rec.warmWaterNight : getItem(date, slot, true).done;
     const art = document.querySelector('.day'), ar = art.getBoundingClientRect(), br = btn.getBoundingClientRect();
     const pop = document.createElement('div');
     pop.className = 'tickpop'; pop.dataset.slot = slot; pop.setAttribute('role', 'menu');
-    pop.innerHTML = `<button type="button" class="tp-y ${cur === 'yes' ? 'on' : ''}" data-action="cm-set" data-slot="${slot}" data-v="yes">✓ As planned</button><button type="button" class="tp-n ${cur === 'no' ? 'on' : ''}" data-action="cm-set" data-slot="${slot}" data-v="no">✗ Not as planned</button>${cur ? `<button type="button" class="tp-c" data-action="cm-set" data-slot="${slot}" data-v="">Clear</button>` : ''}`;
+    pop.innerHTML = `<button type="button" class="tp-y ${cur === 'yes' ? 'on' : ''}" data-action="cm-set" data-slot="${slot}" data-v="yes">${slot === 'prep' ? '✓ Yes, prep' : '✓ As planned'}</button><button type="button" class="tp-n ${cur === 'no' ? 'on' : ''}" data-action="cm-set" data-slot="${slot}" data-v="no">${slot === 'prep' ? '✗ No prep' : '✗ Not as planned'}</button>${cur ? `<button type="button" class="tp-c" data-action="cm-set" data-slot="${slot}" data-v="">Clear</button>` : ''}`;
     art.appendChild(pop);
     const ph = pop.offsetHeight, below = br.bottom + ph + 8 < innerHeight - 90;
     pop.style.top = (below ? br.bottom - ar.top + 6 : br.top - ar.top - ph - 6) + 'px';
     pop.style.left = Math.max(4, Math.min(br.left - ar.left - 4, ar.width - pop.offsetWidth - 4)) + 'px';
   } else if (a === 'cm-set') {
     const slot = btn.dataset.slot, v = btn.dataset.v, date = view.day, rec = dayRec(date);
-    if (slot === 'warmWater' || slot === 'night') rec[slot === 'night' ? 'warmWaterNight' : 'warmWater'] = v;
+    if (slot === 'prep') {
+      const before = { soakAny: rec.soakAny, soak: rec.soak };
+      rec.soakAny = v;
+      if (!v) {     // Clear empties the whole tile, not only its tick
+        rec.soak = [];
+        if (openSlot === slot) openSlot = null;
+        if (before.soak?.some(k => k.name.trim())) toast('Prep cleared', () => { Object.assign(dayRec(date), before); save(); render(); });
+      }
+      if (v === 'yes') {     // open the list so there is somewhere to type
+        openSlot = slot;
+        if (!rec.soak || !rec.soak.length) rec.soak = [{ id: Math.random().toString(36).slice(2, 9), name: '', done: null }];
+      }
+    } else if (slot === 'warmWater' || slot === 'night') rec[slot === 'night' ? 'warmWaterNight' : 'warmWater'] = v;
     else {
       const it = getItem(date, slot, true); it.done = v;
       if (v === 'no') openSlot = slot;     // open the editor so "What was done instead?" is right there
