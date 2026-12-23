@@ -1,6 +1,6 @@
 {
-  "name": "Menu Manager",
-  "short_name": "Menu",
+  "name": "PlateWise",
+  "short_name": "PlateWise",
   "description": "Plan monthly meals and household activities, track what got done.",
   "start_url": "./index.html",
   "scope": "./",

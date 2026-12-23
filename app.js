@@ -978,7 +978,7 @@ async function importBackup(file) {
     if (obj.days) { data = obj.days; groceries = obj.groceries || { week: {}, month: {} }; }
     else data = obj;   // older backup format
     save(); saveGroceries(); render();
-  } catch { alert('That file is not a valid Menu Manager backup.'); }
+  } catch { alert('That file is not a valid PlateWise backup.'); }
 }
 
 /* ---------- PWA ---------- */
